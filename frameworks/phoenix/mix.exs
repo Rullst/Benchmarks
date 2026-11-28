@@ -38,20 +38,20 @@ defmodule Bench.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "1.8.16"},
+      {:phoenix, "1.8.17"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "3.14.0"},
-      {:postgrex, "0.22.4"},
+      {:postgrex, "0.23.0"},
       {:phoenix_html, "~> 4.1"},
-      {:phoenix_live_view, "1.2.13"},
+      {:phoenix_live_view, "1.2.15"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
-      {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "1.14.1"},
+      {:dns_cluster, "~> 0.3.1"},
+      {:bandit, "1.15.0"},
       # Benchmark: added as `mix phx.gen.auth` adds it (the login checks
       # users.password_bcrypt with it).
-      {:bcrypt_elixir, "3.3.2"}
+      {:bcrypt_elixir, "4.0.0"}
     ]
   end
 
