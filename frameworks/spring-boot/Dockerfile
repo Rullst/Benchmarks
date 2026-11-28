@@ -1,6 +1,6 @@
 # Build the executable jar with Maven. Maven has no lockfile: the Spring Boot
 # parent pins every dependency and plugin version (see README.md).
-FROM maven:3.10.0-eclipse-temurin-25-noble@sha256:e3760e0213ee8274e8b7926e5ecfcbabcbef93414c5561c4ecb657e435865329 AS build
+FROM maven:3-eclipse-temurin-26-noble@sha256:69a6c37f0a91fca2c9d0cdd684c9c0ea7b1bc00d4196749c24440b2e02ad163d AS build
 WORKDIR /src
 COPY pom.xml ./
 COPY src ./src
@@ -9,7 +9,7 @@ RUN mvn --batch-mode --no-transfer-progress package
 # Extract the jar into layers, as in the Dockerfile of the Spring Boot
 # reference documentation ("Packaging Spring Boot Applications > Container
 # Images > Dockerfiles"), with Eclipse Temurin in place of Liberica.
-FROM eclipse-temurin:25.0.5_8-jre-noble@sha256:23481dc33a759b79d62814ceb1ec27a0d1a84da9d7aab0609577427176fbb1b7 AS builder
+FROM eclipse-temurin:26.0.2.1_1-jre-noble@sha256:adfd44c114916dc79fa9a24087fbac34252096edb9892d1c2d9d82db3f8947b3 AS builder
 WORKDIR /builder
 COPY --from=build /src/target/app.jar application.jar
 RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted
@@ -20,7 +20,7 @@ RUN find extracted -name '*.jar' -printf '%f\n' \
     && echo "java ${JAVA_VERSION#jdk-}" >> versions.txt \
     && cat versions.txt
 
-FROM eclipse-temurin:25.0.5_8-jre-noble@sha256:23481dc33a759b79d62814ceb1ec27a0d1a84da9d7aab0609577427176fbb1b7
+FROM eclipse-temurin:26.0.2.1_1-jre-noble@sha256:adfd44c114916dc79fa9a24087fbac34252096edb9892d1c2d9d82db3f8947b3
 WORKDIR /application
 COPY --from=builder /builder/extracted/dependencies/ ./
 COPY --from=builder /builder/extracted/spring-boot-loader/ ./

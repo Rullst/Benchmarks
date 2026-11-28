@@ -1,4 +1,4 @@
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS build
+FROM golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
@@ -12,7 +12,7 @@ RUN { echo "go $(go env GOVERSION | sed 's/^go//')"; \
 # `docker build --target lockfile --output <dir>` resolves go.mod and go.sum
 # from scratch (Go is not needed locally); the image itself uses the
 # committed files.
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS resolve
+FROM golang:1.27.4-trixie@sha256:430985542100b871e108ccc00e8dcc5eef08ca14ee5825e98ebf563d8ffec4ee AS resolve
 WORKDIR /src
 COPY go.mod *.go ./
 RUN go mod tidy
@@ -20,7 +20,7 @@ RUN go mod tidy
 FROM scratch AS lockfile
 COPY --from=resolve /src/go.mod /src/go.sum /
 
-FROM gcr.io/distroless/static-debian13:nonroot@sha256:aafe993665bf6200db38a02c11a9351e782a84b6a45e7f33b6695638c88e3931
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 WORKDIR /app
 COPY --from=build /out/server /app/server
 COPY templates /app/templates
