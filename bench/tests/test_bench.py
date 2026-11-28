@@ -479,7 +479,7 @@ class AggregateTests(unittest.TestCase):
                                                                  "startup"])
         self.assertEqual(doc["weights"], {"hello": 2, "database": 2, "application": 2, "memory": 1, "startup": 1})
         # Only the implementations the comparison page shows, in a fixed order (the page sorts them).
-        self.assertEqual([r["slug"] for r in doc["rows"]], ["rullst", "loco", "actix", "rullst-minimal"])
+        self.assertEqual([r["slug"] for r in doc["rows"]], ["rullst", "loco", "actix", "fastapi", "rullst-minimal"])
         rows = {r["slug"]: r for r in doc["rows"]}
         self.assertEqual(rows["rullst"]["framework"], "Rullst")
         self.assertEqual(rows["rullst-minimal"]["framework"], "Rullst (minimal)")

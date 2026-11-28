@@ -238,6 +238,26 @@ fn shows_the_rankings_reading_and_diagnostics_apart() {
         overview.contains("lang=\"pt-BR\"")
             && overview.contains("O Rullst como o <code>cargo rullst new</code> o gera")
     );
+    // The conclusion before the reading in each language, and the links to the Rullst website after it.
+    let section = &overview[overview.find("id=\"rullst-reading\"").unwrap()..];
+    let section = &section[..section.find("</section>").unwrap()];
+    assert_eq!(section.matches("<ul class=\"reading-points\">").count(), 2);
+    assert!(section.contains("In short, for Rullst as generated (Axum = 1.00×):"));
+    assert!(section.contains("<li>Behind Axum (outside the tie margin): Hello world 0.50×, Database 0.79× and"));
+    assert!(section.contains("the same router, ORM and <code>html!</code> served by Axum"));
+    assert!(section.contains("<li>Abaixo do Axum (fora da margem de empate): Hello world 0,50×"));
+    let english = section.find("In short").unwrap();
+    assert!(english < section.find("Rullst as <code>cargo rullst new</code> generates it").unwrap());
+    let portuguese = section.find("Em resumo, para o Rullst como gerado (Axum = 1,00×):").unwrap();
+    assert!(portuguese < section.find("O Rullst como o <code>cargo rullst new</code> o gera").unwrap());
+    for href in [
+        "https://rullst.win/",
+        "https://rullst.win/compare/",
+        "https://rullst.win/pt-br/",
+        "https://rullst.win/pt-br/comparar/",
+    ] {
+        assert!(section.contains(&format!("href=\"{href}\"")), "reading: link to {href}");
+    }
     // Diagnostics and the A/A control are not rows of the ranking table.
     let ranking = &overview[overview.find("<table class=\"ranking\">").unwrap()..];
     let ranking = &ranking[..ranking.find("</table>").unwrap()];
@@ -258,6 +278,23 @@ fn shows_the_rankings_reading_and_diagnostics_apart() {
     assert!(history.contains("bombardier 2.0.2") && history.contains("wrk 4.2.0"));
     let rullst = page(&run.out, "implementations/rullst/");
     assert!(rullst.contains("EPYC 9V74") && rullst.contains("13.0.0-alpha.6"));
+}
+
+#[test]
+fn shows_the_reading_without_a_conclusion() {
+    // Results published before bench/reading.py wrote the conclusion: the reading and the links alone.
+    let dir = mutate("no-conclusion", "site.json", |v| {
+        v.as_object_mut().unwrap().remove("conclusion");
+    });
+    let run = render(&dir, "no-conclusion", "2026-11-21", &["--require-results"]);
+    assert!(run.ok, "{}", run.stderr);
+    let overview = page(&run.out, "");
+    assert!(!overview.contains("reading-points") && !overview.contains("In short"));
+    assert!(overview.contains("Rullst as <code>cargo rullst new</code> generates it"));
+    assert!(
+        overview.contains("href=\"https://rullst.win/compare/\"")
+            && overview.contains("href=\"https://rullst.win/pt-br/comparar/\"")
+    );
 }
 
 #[test]

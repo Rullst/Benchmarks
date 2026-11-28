@@ -114,11 +114,14 @@ fn footer(page: &Page, root: &str) -> Markup {
                         <a href={format!("{REPO}/blob/main/CONTRIBUTING.md")}>"How to correct an implementation"</a>
                     </p>
                 }
-                <p class="made-with">
-                    "Made with "<a href={RULLST_SITE}>"Rullst"</a>" "<span class="version">{RULLST_VERSION}</span>
-                    <span class="made-detail">": static pages rendered by Rullst's "<code>"html!"</code>
-                    " macro from the published results files."</span>
-                </p>
+                <div class="made-with-badge">
+                    <span class="made-with-mark" aria-hidden="true">"R"<span>"."</span></span>
+                    <p class="made-with">
+                        "Made with "<a href={RULLST_SITE}>"Rullst"</a>" "<span class="version">{RULLST_VERSION}</span>
+                        <span class="made-detail">": these pages are static files rendered in Rust by Rullst's "<code>"html!"</code>
+                        " macro from the published results files. "<a href={format!("{REPO}/tree/main/site")}>"See how they are made"</a></span>
+                    </p>
+                </div>
                 <ul class="footer-links">
                     <li><a href={REPO}>"Source"</a></li>
                     <li><a href={README}>"README"</a></li>

@@ -6,7 +6,9 @@ checks every value and renders a table of the overall and category scores of
 a few implementations, their position ranges, tie margins and flags, their
 memory, and the Rullst reading in English and Brazilian Portuguese. The file
 is written with latest.json on every publication; latest.json keeps its full
-shape for the results website (site/) and other consumers.
+shape for the results website (site/) and other consumers. `conclusion`, the
+short list the results website shows before the reading, is a field the
+website does not have to show, so it came without a new schema string.
 
 The schema string changes whenever the website would have to change to read
 the file correctly: a new field the website must show (a new flag, category,
@@ -17,14 +19,16 @@ weighting it does not know and shows no numbers instead.
 
 from __future__ import annotations
 
-from reading import LANGS, reading_or_none
+from reading import LANGS, reading_or_none, rullst_conclusion
 from report import _label, _stat, put_flags
 
 SCHEMA = "rullst.benchmarks.site.v2"
 RESULTS_URL = "https://rullst.win/Benchmarks/"
-# The implementations the comparison page shows: the three it compares, two more references and the
-# Rullst diagnostic; the page lists them by overall position.
-SLUGS = ("rullst", "loco", "topcoat", "actix", "gin", "rullst-minimal")
+# The implementations the comparison page shows: the three it compares, two more references, the
+# full-stack and web frameworks of other languages, and the Rullst diagnostic; the page lists them by
+# overall position. A page that does not know a slug yet leaves its row out.
+SLUGS = ("rullst", "loco", "topcoat", "actix", "gin", "phoenix", "aspnet-core", "spring-boot", "rails",
+         "laravel", "django", "fastapi", "nestjs", "fastify", "rullst-minimal")
 THROUGHPUT = ("hello", "database", "application")
 # Flags of a category cell, as the README's tables mark them.
 FLAGS = {
@@ -142,6 +146,7 @@ def site_summary(combined: dict) -> dict:
         "logins": (combined.get("config", {}).get("phase2") or {}).get("sessions"),
         "rows": shown,
         "reading": {lang: reading_or_none(combined, lang) for lang in LANGS},
+        "conclusion": {lang: rullst_conclusion(combined, lang) for lang in LANGS},
         "note": combined.get("note", ""),
         "note_pt_br": combined.get("note_pt_br", ""),
     }
