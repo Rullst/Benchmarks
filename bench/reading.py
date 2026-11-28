@@ -5,6 +5,12 @@ in latest.json); results/site.json carries it in English and Brazilian
 Portuguese for the Rullst website and the results website (site/). It states positions, scores
 and RAM with the same wording whichever way they point, and says who
 maintains the benchmark. Both languages say the same things.
+
+The conclusion (`rullst_conclusion`, `conclusion` in site.json, the list at
+the top of the README block) comes before it: each category against Axum by
+the tie margin the tables mark with "≈", what Rullst (minimal) shows where
+Rullst as generated is behind, the RAM after the logins and the stability
+check, under the same rules whichever way the numbers point.
 """
 
 from __future__ import annotations
@@ -70,6 +76,72 @@ IN_PLURAL = {"pt_br": "nas {place}"}
 NO_SCORES = {"en": "Rullst as generated has no scores in these results.",
              "pt_br": "O Rullst como gerado não tem pontuações nestes resultados."}
 
+# The diagnostic row: Rullst's router, ORM and html! without `Server` (frameworks/rullst-minimal).
+MINIMAL = "rullst-minimal"
+# The units of a score floor that both values can be under (Memory, Startup).
+FLOOR_UNITS = {"memory": " MiB", "startup": " s"}
+# The wording of the conclusion. Each category goes in the list of its comparison with Axum: within the tie
+# margin (the tables' "≈"), outside it above or below 1.00×, without a margin, or without a score.
+CONCLUSION = {
+    "en": {
+        "lead": "In short, for Rullst as generated (Axum = 1.00×):",
+        "above": "Above Axum (outside the tie margin): {items}.",
+        "level": "Level with Axum (within the tie margin, ≈): {items}{floor}.",
+        "floor": "; in {titles}, its value and Axum's both count as the score's floor ({floors})",
+        "behind": "Behind Axum (outside the tie margin): {items}.",
+        "unmargined": "Without a tie margin to compare with Axum: {items}.",
+        "no_score": "No score: {items}.", "status_in": "{status} in {titles}",
+        "minimal": "Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`,",
+        "stack": "`Server`'s production stack (the WAF, CSRF protection, secure cookies and secure headers, on in "
+                 "every generated application)",
+        "minimal_level": "{minimal} is level with Axum in {items}, so the gap there is roughly the cost of {stack}, "
+                         "`Server` itself included",
+        "minimal_above": "{minimal} is level with or above Axum in {items}, so the gap there comes from {stack}, "
+                         "`Server` itself included",
+        "minimal_behind": "{minimal} is also behind Axum in {items}, so {stack} does not account for all of the gap "
+                          "there",
+        "minimal_behind_again": "it is also behind Axum in {items}, so that stack does not account for all of the "
+                                "gap there",
+        "logins": "Peak RAM after the {logins} logins of the application endpoints, which no score includes: {after}"
+                  "{axum}.",
+        "logins_axum": ", against {axum} for Axum on the same runners",
+        "stability": "Stability (whether it keeps working under heavier load; not a score): {result}.",
+        "results": {},
+        "put": "{sign}: an Application score that includes a PUT /world/{{id}} run that did not write in most "
+               "measured requests, so it is higher than it would be with a write.",
+        "and": " and ",
+    },
+    "pt_br": {
+        "lead": "Em resumo, para o Rullst como gerado (Axum = 1,00×):",
+        "above": "Acima do Axum (fora da margem de empate): {items}.",
+        "level": "Empatado com o Axum (dentro da margem de empate, ≈): {items}{floor}.",
+        "floor": "; em {titles}, o valor dele e o do Axum contam como o piso da pontuação ({floors})",
+        "behind": "Abaixo do Axum (fora da margem de empate): {items}.",
+        "unmargined": "Sem margem de empate para comparar com o Axum: {items}.",
+        "no_score": "Sem pontuação: {items}.", "status_in": "{status} em {titles}",
+        "minimal": "O Rullst (mínimo), com o mesmo roteador, o mesmo ORM e o mesmo `html!` servidos pelo próprio "
+                   "servidor do Axum, sem o `Server`,",
+        "stack": "pilha de produção do `Server` (o WAF, a proteção contra CSRF, os cookies seguros e os cabeçalhos "
+                 "seguros, ligados em toda aplicação gerada)",
+        "minimal_level": "{minimal} fica empatado com o Axum em {items}, então a diferença ali é aproximadamente o "
+                         "custo da {stack}, incluindo o próprio `Server`",
+        "minimal_above": "{minimal} fica empatado com o Axum ou acima dele em {items}, então a diferença ali vem da "
+                         "{stack}, incluindo o próprio `Server`",
+        "minimal_behind": "{minimal} também fica abaixo do Axum em {items}, então a {stack} não explica toda a "
+                          "diferença ali",
+        "minimal_behind_again": "ele também fica abaixo do Axum em {items}, então essa pilha não explica toda a "
+                                "diferença ali",
+        "logins": "Pico de RAM depois dos {logins} logins dos endpoints de aplicação, que nenhuma pontuação inclui: "
+                  "{after}{axum}.",
+        "logins_axum": ", contra {axum} do Axum nas mesmas máquinas",
+        "stability": "Estabilidade (se continua funcionando sob carga mais pesada; não é uma pontuação): {result}.",
+        "results": {"pass": "passou", "warn": "alerta", "fail": "falhou"},
+        "put": "{sign}: uma pontuação de Aplicação que inclui um PUT /world/{{id}} que não gravou na maioria das "
+               "requisições medidas, então ela é mais alta do que seria com uma gravação.",
+        "and": " e ",
+    },
+}
+
 
 def _decimal(text: str, lang: str) -> str:
     """English digits as the language writes them: 1,045.5 -> 1.045,5 in pt_br."""
@@ -126,16 +198,30 @@ def _ram(value, lang: str = "en") -> str:
     return _decimal(f"{value:,.0f}", lang) + " MiB"
 
 
+def _cells(categories: dict, slug: str) -> dict:
+    """The entry of `slug` in each category (None where it has none), in the categories' order."""
+    return {key: next((e for e in c["entries"] if e["slug"] == slug), None) for key, c in categories.items()}
+
+
+def _subject(data: dict) -> tuple[dict, dict, dict] | None:
+    """(rows by slug, categories by key, Rullst as generated's entries), or None when it has no scores."""
+    rows = {r["slug"]: r for r in data.get("implementations", [])}
+    categories = {c["key"]: c for c in (data.get("rankings") or {}).get("categories", [])}
+    cells = _cells(categories, SUBJECT)
+    if SUBJECT not in rows or not any(e and e.get("score") is not None for e in cells.values()):
+        return None
+    return rows, categories, cells
+
+
 def rullst_reading(data: dict, lang: str = "en") -> list[str]:
     """The sentences of the reading, or [] when Rullst as generated has no scores in these results."""
     words = WORDS[lang]
     rankings = data.get("rankings") or {}
-    rows = {r["slug"]: r for r in data.get("implementations", [])}
-    row = rows.get(SUBJECT)
-    categories = {c["key"]: c for c in rankings.get("categories", [])}
-    cells = {key: next((e for e in c["entries"] if e["slug"] == SUBJECT), None) for key, c in categories.items()}
-    if not row or not any(e and e.get("score") is not None for e in cells.values()):
+    found = _subject(data)
+    if not found:
         return []
+    rows, categories, cells = found
+    row = rows[SUBJECT]
     names = {slug: _label(r) for slug, r in rows.items()}
     version = row.get("framework_version") or data.get("rullst_version") or ""
     sentences = []
@@ -183,6 +269,114 @@ def rullst_reading(data: dict, lang: str = "en") -> list[str]:
     return sentences
 
 
+def _comparison(entry: dict | None) -> str:
+    """How a category entry compares with Axum's 1.00×: "level" within the tie margin (the tables' "≈"), "above" or
+    "behind" outside it, "unmargined" (a score without a margin) or "no_score"."""
+    if not entry or entry.get("score") is None:
+        return "no_score"
+    within = entry.get("within_reference_margin")
+    if within is None:
+        return "unmargined"
+    if within:
+        return "level"
+    return "above" if entry["score"] > 1 else "behind"
+
+
+def _join(items: list[str], lang: str) -> str:
+    """"a, b and c" ("a, b e c")."""
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + CONCLUSION[lang]["and"] + items[-1]
+
+
+def _floor(key: str, entry: dict, lang: str) -> str | None:
+    """The score's floor with its unit when both values are under it (so both count as the floor)."""
+    detail = entry.get("detail") or {}
+    floor, value, reference = detail.get("floor"), detail.get("value"), detail.get("reference")
+    if key not in FLOOR_UNITS or not floor or value is None or reference is None:
+        return None
+    return _decimal(f"{floor:g}", lang) + FLOOR_UNITS[key] if value <= floor and reference <= floor else None
+
+
+def rullst_conclusion(data: dict, lang: str = "en") -> list[str]:
+    """The points of the conclusion shown before the reading, or [] when Rullst as generated has no scores.
+
+    Every category goes in one list by the same rule (_comparison); for the
+    categories where Rullst as generated is behind Axum, Rullst (minimal)'s
+    comparison there says whether the gap is the production stack it leaves
+    out. A missing minimal row, RAM figure or stability result leaves its
+    point out.
+    """
+    words = CONCLUSION[lang]
+    found = _subject(data)
+    if not found:
+        return []
+    rows, categories, cells = found
+    flagged = put_flags(data.get("implementations", []))["flagged"]
+    signed = []
+
+    def title(key: str) -> str:
+        return WORDS[lang]["titles"].get(key, categories[key]["title"])
+
+    def scored(key: str, entry: dict) -> str:
+        sign = key == "application" and entry["slug"] in flagged
+        signed.append(sign)
+        return f"{title(key)} {_x(entry['score'], lang)}×" + (f" {PUT_SIGN}" if sign else "")
+
+    groups = {"above": [], "level": [], "behind": [], "unmargined": [], "no_score": []}
+    for key, entry in cells.items():
+        groups[_comparison(entry)].append(key)
+    points = []
+    for group in ("above", "level", "behind"):
+        if not groups[group]:
+            continue
+        items = _join([scored(key, cells[key]) for key in groups[group]], lang)
+        floors = [(key, f) for key in groups[group] if group == "level" and (f := _floor(key, cells[key], lang))]
+        floor = words["floor"].format(titles=_join([title(k) for k, _ in floors], lang),
+                                      floors=_join([f for _, f in floors], lang)) if floors else ""
+        points.append(words[group].format(items=items, floor=floor))
+    minimal = _cells(categories, MINIMAL)
+    level = [key for key in groups["behind"] if _comparison(minimal[key]) in ("level", "above")]
+    behind = [key for key in groups["behind"] if _comparison(minimal[key]) == "behind"]
+    clauses = []
+    if level:
+        # Above Axum without the stack, the stack costs more than the gap: the gap comes from it.
+        template = words["minimal_above" if any(_comparison(minimal[k]) == "above" for k in level) else "minimal_level"]
+        clauses.append(template.format(minimal=words["minimal"], stack=words["stack"],
+                                       items=_join([scored(k, minimal[k]) for k in level], lang)))
+    if behind:
+        template = words["minimal_behind_again" if clauses else "minimal_behind"]
+        clauses.append(template.format(minimal=words["minimal"], stack=words["stack"],
+                                       items=_join([scored(k, minimal[k]) for k in behind], lang)))
+    if clauses:
+        points.append("; ".join(clauses) + ".")
+    if groups["unmargined"]:
+        points.append(words["unmargined"].format(
+            items=_join([scored(key, cells[key]) for key in groups["unmargined"]], lang)))
+    if groups["no_score"]:
+        by_status: dict[str, list[str]] = {}
+        for key in groups["no_score"]:
+            by_status.setdefault((cells[key] or {}).get("status", "not measured"), []).append(title(key))
+        statuses = WORDS[lang]["statuses"]
+        points.append(words["no_score"].format(items="; ".join(
+            words["status_in"].format(status=statuses.get(status, status), titles=_join(titles, lang))
+            for status, titles in by_status.items())))
+    row = rows[SUBJECT]
+    after = (_stat(row, "application.ram_peak_mib") or {}).get("median")
+    if after is not None:
+        axum = (row.get("paired_baseline") or {}).get("application.ram_peak_mib")
+        logins = (data.get("config", {}).get("phase2") or {}).get("sessions", 125)
+        points.append(words["logins"].format(logins=logins, after=_ram(after, lang), axum=(
+            words["logins_axum"].format(axum=_ram(axum, lang)) if axum is not None else "")))
+    stability = ((data.get("rankings") or {}).get("stability") or {}).get("entries", [])
+    result = next((e.get("result") for e in stability if e["slug"] == SUBJECT), None)
+    if result:
+        points.append(words["stability"].format(result=words["results"].get(result, result)))
+    if any(signed):
+        points.append(words["put"].format(sign=PUT_SIGN))
+    return points
+
+
 def reading_text(data: dict, lang: str = "en") -> str:
     return " ".join(rullst_reading(data, lang))
 
@@ -193,9 +387,12 @@ def reading_or_none(data: dict, lang: str = "en") -> str:
 
 
 def reading_markdown(data: dict) -> str:
-    """The README block: the reading, the disclosure linked to Authorship."""
+    """The README block: the conclusion as a list, then the reading, the disclosure linked to Authorship."""
     sentences = rullst_reading(data)
     if not sentences:
         return NO_SCORES["en"]
-    text = " ".join(sentences)
-    return text.replace(DISCLOSURE, DISCLOSURE[:-1] + " ([Authorship](#authorship)).")
+    text = " ".join(sentences).replace(DISCLOSURE, DISCLOSURE[:-1] + " ([Authorship](#authorship)).")
+    points = rullst_conclusion(data)
+    if not points:
+        return text
+    return CONCLUSION["en"]["lead"] + "\n\n" + "\n".join(f"- {point}" for point in points) + "\n\n" + text

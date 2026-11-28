@@ -1120,6 +1120,12 @@ website's 1 MiB download limit:
   ],
   "reading": { "en": "...", "pt_br": "..." },  "What this means for Rullst" (bench/reading.py), in
                                                English and Brazilian Portuguese
+  "conclusion": { "en": ["..."], "pt_br": ["..."] },   the short conclusion shown before the reading
+                                               (bench/reading.py rullst_conclusion): each category against
+                                               Axum by its tie margin, what Rullst (minimal) shows where
+                                               Rullst as generated is behind, the RAM after the logins and
+                                               the stability result; [] without scores; absent from results
+                                               published before it
   "note": "...", "note_pt_br": "..."           the version note, or ""
 }
 ```

@@ -31,7 +31,7 @@ limit takes effect without a new commit.
 
 | Path | Content |
 | --- | --- |
-| `/` | the run, how to read the scores, the overall ranking (position ranges, ±, flags), the other weightings, the reading for Rullst (English, and Brazilian Portuguese from `site.json`), one card per category |
+| `/` | the run, how to read the scores, the overall ranking (position ranges, ±, flags), the other weightings, the conclusion and reading for Rullst (English, and Brazilian Portuguese from `site.json`) with links to the Rullst website's landing and comparison pages, one card per category |
 | `/hello/` … `/startup/`, `/stability/` | one ranking per category with its tie groups, the per-endpoint ratios, the diagnostics and the A/A control apart, and how each position was decided |
 | `/endpoints/` | the summary tables, one table per Tier 1 endpoint, hot rows, Tiers 2 to 4 (memory with the peak after the logins) |
 | `/diagnostics/` | axum-no-ping, Rullst minimal and the A/A control, with the tie margins the control gives |
@@ -39,15 +39,18 @@ limit takes effect without a new commit.
 | `/history/` | the Rullst variants across measured versions, with each run's load generator |
 | `/method/` | the measurement settings and scoring rules from the results, the environment, the publication gate, links to the README |
 
-The pages are in English. Only the reading for Rullst exists in Brazilian
-Portuguese in the data (`site.json`); the rest would need translations kept by
-hand, so the pages show that reading and nothing else in Portuguese.
+The pages are in English. Only the conclusion and reading for Rullst exist in
+Brazilian Portuguese in the data (`site.json`); the rest would need
+translations kept by hand, so the pages show those in Portuguese, under a
+Portuguese heading and with links to the Portuguese pages of the Rullst
+website, and nothing else.
 
 ## Tests
 
 `cargo test` renders `tests/fixtures/results/` (the 13.0.0-alpha.6 results,
-trimmed by `tests/fixtures/trim.py`, with markup injected into some text fields)
-and checks every page: document structure, landmarks, the policy, balanced
+trimmed by `tests/fixtures/trim.py`, with markup injected into some text fields;
+the `conclusion` of its `site.json`, which those results predate, is the one
+`bench/reading.py` writes from its `latest.json`) and checks every page: document structure, landmarks, the policy, balanced
 elements, escaping, internal links, the footer, and the "results pending" page
 of each rule above. CI also renders the published `results/` as of the day they
 were measured, so a change to their shape that the pages do not read fails

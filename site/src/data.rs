@@ -657,8 +657,8 @@ pub struct Weighting {
     pub entries: Vec<Entry>,
 }
 
-/// `results/site.json` (`rullst.benchmarks.site.v2`): the fields cross-checked against latest.json and the
-/// Brazilian Portuguese reading.
+/// `results/site.json` (`rullst.benchmarks.site.v2`): the fields cross-checked against latest.json, the
+/// reading in both languages and the conclusion shown before it.
 #[derive(Debug, Deserialize)]
 pub struct Site {
     pub schema: String,
@@ -668,6 +668,9 @@ pub struct Site {
     pub run: SiteRun,
     pub flags: BTreeMap<String, String>,
     pub reading: Reading,
+    /// Absent from results published before bench/reading.py wrote it: the section then shows the reading alone.
+    #[serde(default)]
+    pub conclusion: Conclusion,
 }
 
 #[derive(Debug, Deserialize)]
@@ -679,6 +682,15 @@ pub struct SiteRun {
 pub struct Reading {
     pub en: String,
     pub pt_br: String,
+}
+
+/// bench/reading.py `rullst_conclusion`: the points shown before the reading, in each language.
+#[derive(Debug, Default, Deserialize)]
+pub struct Conclusion {
+    #[serde(default)]
+    pub en: Vec<String>,
+    #[serde(default)]
+    pub pt_br: Vec<String>,
 }
 
 /// `results/versions.json` (`rullst.benchmarks.versions.v1`).

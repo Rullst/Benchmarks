@@ -1,5 +1,5 @@
 //! The overview (`/`): the run, how to read the scores, the overall ranking with the category positions,
-//! the sensitivity table, the reading for Rullst and a card per category.
+//! the sensitivity table, the conclusion and reading for Rullst and a card per category.
 
 use rullst::html;
 use rullst::html::Markup;
@@ -9,7 +9,7 @@ use crate::components::{Column, flag_legend, place_and_score, ranking_table};
 use crate::context::Ctx;
 use crate::data::{CategoryKey, EntryStatus};
 use crate::format::{self, DASH, times};
-use crate::layout::{DISCLOSURE, Page, Section, readme, rich};
+use crate::layout::{DISCLOSURE, Page, RULLST_SITE, Section, readme, rich};
 use crate::pages::common::{category_nav, notes, run_facts};
 
 pub fn page(ctx: &Ctx) -> Page {
@@ -315,19 +315,40 @@ fn sensitivity(ctx: &Ctx) -> Option<Markup> {
 }
 
 fn reading(ctx: &Ctx) -> Markup {
-    let reading = &ctx.results.site.reading;
+    let site = &ctx.results.site;
+    let reading = &site.reading;
     html! {
         <section class="section reading" aria-labelledby="rullst-reading">
             <h2 id="rullst-reading">"What this means for Rullst"</h2>
+            {conclusion(&site.conclusion.en, "In short, for Rullst as generated (Axum = 1.00×):")}
             <p class="reading-text">{rich(&reading.en)}</p>
             <p class="reading-source">"Written from the data by "<code>"bench/reading.py"</code>"; the same "
                "sentences whichever way the numbers point. "<a href={readme("authorship")}>"Authorship"</a></p>
+            <p class="reading-links">"On the Rullst website: "
+               <a href={RULLST_SITE}>"What Rullst includes, and when it fits"</a>" · "
+               <a href={format!("{RULLST_SITE}compare/")}>"the comparison with Loco and Topcoat"</a></p>
             <details class="reading-pt" lang="pt-BR">
                 <summary>"O que isto significa para o Rullst (em português)"</summary>
+                {conclusion(&site.conclusion.pt_br, "Em resumo, para o Rullst como gerado (Axum = 1,00×):")}
                 <p class="reading-text">{rich(&reading.pt_br)}</p>
+                <p class="reading-links">"No site do Rullst: "
+                   <a href={format!("{RULLST_SITE}pt-br/")}>"O que o Rullst inclui e quando ele faz sentido"</a>" · "
+                   <a href={format!("{RULLST_SITE}pt-br/comparar/")}>"a comparação com Loco e Topcoat"</a></p>
             </details>
         </section>
     }
+}
+
+/// The conclusion bench/reading.py writes before the reading, as a list; nothing for results without one.
+fn conclusion(points: &[String], lead: &str) -> Option<Markup> {
+    if points.is_empty() {
+        return None;
+    }
+    let items: Markup = points.iter().map(|point| html! { <li>{rich(point)}</li> }).collect();
+    Some(html! {
+        <p class="reading-lead"><strong>{lead}</strong></p>
+        <ul class="reading-points">{items}</ul>
+    })
 }
 
 const QUESTIONS: [(CategoryKey, &str); 5] = [

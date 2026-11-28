@@ -180,7 +180,11 @@ main { display: block; padding-bottom: 3rem; }
 .card-wide p.role { margin: 0.1rem 0 0.6rem; }
 .reading { padding: 1.4rem 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: var(--shadow); }
 .reading-text { max-width: 95ch; font-size: 1.02rem; }
+.reading-lead { margin-bottom: 0.4rem; }
+.reading-points { max-width: 95ch; margin: 0 0 1.1rem; padding-left: 1.2rem; font-size: 1.02rem; }
+.reading-points li { margin-bottom: 0.4rem; }
 .reading-source { color: var(--muted); font-size: 0.86rem; }
+.reading-links { font-size: 0.9rem; }
 details { margin-top: 0.9rem; }
 summary { cursor: pointer; color: var(--blue); font-weight: 600; }
 details[open] > summary { margin-bottom: 0.75rem; }
