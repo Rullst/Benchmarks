@@ -1,0 +1,129 @@
+# Monthly version updates for the measured frameworks, so a new release of a
+# framework, of its direct dependencies or of its pinned base image reaches the
+# benchmark through a reviewed pull request (one per framework and ecosystem).
+# A merged update is measured at the next measurement: the next Rullst release
+# or a manual run (CONTRIBUTING.md); merging alone measures nothing.
+#
+# Not here, on purpose:
+# - frameworks/rullst and frameworks/rullst-minimal: the scheduled run measures
+#   the newest `rullst` release from crates.io (bench/release_check.py);
+# - site/: the results website, made with the published `rullst` release.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directories:
+      - /frameworks/actix
+      - /frameworks/axum
+      - /frameworks/axum-control
+      - /frameworks/axum-no-ping
+      - /frameworks/loco
+      - /frameworks/topcoat
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+    open-pull-requests-limit: 6
+  - package-ecosystem: npm
+    directories:
+      - /frameworks/fastify
+      - /frameworks/nestjs
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directories:
+      - /frameworks/django
+      - /frameworks/fastapi
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: gomod
+    directory: /frameworks/gin
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: composer
+    directory: /frameworks/laravel
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: mix
+    directory: /frameworks/phoenix
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: bundler
+    directory: /frameworks/rails
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: nuget
+    directory: /frameworks/aspnet-core
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  - package-ecosystem: maven
+    directory: /frameworks/spring-boot
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-type: direct
+    groups:
+      framework:
+        patterns: ["*"]
+  # Base images, pinned by tag and digest in every framework's Dockerfile.
+  - package-ecosystem: docker
+    directories:
+      - /frameworks/actix
+      - /frameworks/aspnet-core
+      - /frameworks/axum
+      - /frameworks/axum-control
+      - /frameworks/axum-no-ping
+      - /frameworks/django
+      - /frameworks/fastapi
+      - /frameworks/fastify
+      - /frameworks/gin
+      - /frameworks/laravel
+      - /frameworks/loco
+      - /frameworks/nestjs
+      - /frameworks/phoenix
+      - /frameworks/rails
+      - /frameworks/spring-boot
+      - /frameworks/topcoat
+    schedule:
+      interval: monthly
+    groups:
+      base-images:
+        patterns: ["*"]
+    open-pull-requests-limit: 16
