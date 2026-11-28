@@ -284,7 +284,10 @@ td { font-variant-numeric: tabular-nums; }
 .site-footer { margin-top: 3rem; padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); background: var(--panel-2); color: var(--muted); font-size: 0.88rem; }
 .footer-inner > * { max-width: 100ch; }
 .footer-disclosure strong { color: var(--text); }
-.made-with { color: var(--text); font-weight: 600; }
+.made-with-badge { display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.made-with-mark { display: flex; flex: none; align-items: center; justify-content: center; width: 2.3rem; height: 2.3rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--accent); font-size: 1.1rem; font-weight: 700; }
+.made-with-mark span { color: #f59e0b; }
+.made-with { margin: 0; color: var(--text); font-weight: 600; }
 .made-with a { color: var(--accent); }
 .made-with .version { font-family: var(--mono); font-weight: 500; }
 .made-detail { color: var(--muted); font-weight: 400; }
