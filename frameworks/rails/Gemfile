@@ -13,13 +13,13 @@ gem "pg", "1.7.0"
 # login checks users.password_bcrypt with it.
 gem "bcrypt", "3.1.22"
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "8.1.0"
+gem "puma", "8.1.3"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", "1.26.1", require: false
+gem "bootsnap", "1.26.2", require: false
 
 # Add HTTP asset caching/compression and X-Sendfile acceleration to Puma [https://github.com/basecamp/thruster/]
-gem "thruster", "0.1.27", require: false
+gem "thruster", "0.1.28", require: false
