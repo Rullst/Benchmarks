@@ -5,7 +5,7 @@ FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7acca
 RUN pip install --no-cache-dir --root-user-action=ignore uv==0.13.9
 WORKDIR /app
 COPY requirements.in ./
-RUN uv pip compile requirements.in --python-version 3.14 \
+RUN uv pip compile requirements.in --python-version 3.15 \
       --python-platform x86_64-manylinux_2_28 --generate-hashes -o requirements.txt
 
 FROM scratch AS lockfile
