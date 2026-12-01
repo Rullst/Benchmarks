@@ -26,7 +26,7 @@ tracing = { version = "0.1" }
 rand = "0.10"
 sea-orm = { version = "2.0", features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
 sea-orm-migration = { version = "2.0", default-features = false, features = ["runtime-tokio-rustls"] }
-validator = { version = "0.21" }
+validator = { version = "0.20" }
 axum_csrf = { version = "0.12", features = ["layer"] }
 
 [[bin]]
