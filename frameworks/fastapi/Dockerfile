@@ -1,11 +1,11 @@
 # Resolves requirements.txt for the pull request check, which exports the
 # `lockfile` stage (see CONTRIBUTING.md), with the command at the top of
 # requirements.in. The image below does not use it.
-FROM python:3.14.10-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS resolve
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS resolve
 RUN pip install --no-cache-dir --root-user-action=ignore uv==0.13.9
 WORKDIR /app
 COPY requirements.in ./
-RUN uv pip compile requirements.in --python-version 3.14 \
+RUN uv pip compile requirements.in --python-version 3.15 \
       --python-platform x86_64-manylinux_2_28 --generate-hashes -o requirements.txt
 
 FROM scratch AS lockfile
@@ -13,7 +13,7 @@ COPY --from=resolve /app/requirements.txt /
 
 # As in the FastAPI "FastAPI in Containers - Docker" guide: the official Python
 # image, the requirements installed first, then the code.
-FROM python:3.14.10-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f
+FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir --root-user-action=ignore --require-hashes --only-binary=:all: -r requirements.txt

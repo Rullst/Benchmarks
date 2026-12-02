@@ -6,7 +6,7 @@
 
 # Resolves composer.lock for the pull request check, which exports the
 # `lockfile` stage (see CONTRIBUTING.md). The image below does not use it.
-FROM php:8.5.12-cli-trixie@sha256:50956f094e90a716d43bea28087d447555ad80510e386ab8c9c10d8c70d781a9 AS resolve
+FROM php:8.6.0-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13 AS resolve
 COPY --from=composer:2.11.2@sha256:919efe8e62179c71dfd31fad035fd671fe7454211c6b2aa30a10af0ab4acedba /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 WORKDIR /app
@@ -16,7 +16,7 @@ RUN composer update --no-install --no-interaction --no-scripts --no-plugins
 FROM scratch AS lockfile
 COPY --from=resolve /app/composer.lock /
 
-FROM php:8.5.12-cli-trixie@sha256:50956f094e90a716d43bea28087d447555ad80510e386ab8c9c10d8c70d781a9 AS build
+FROM php:8.6.0-cli-trixie@sha256:9bc69093cdff73d2dcf12bc34f4c308b8496a27dc3e6a4d0c332877289c6bf13 AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*
@@ -37,7 +37,7 @@ RUN mkdir /out \
        > /out/versions.txt \
     && cat /out/versions.txt
 
-FROM php:8.5.12-fpm-trixie@sha256:baf3ea13a8207fa18e1011bad1016e8b5e59fc974c6966d0efa6f36a16f875f0
+FROM php:8.6.0-fpm-trixie@sha256:df9ead21fc3a43c80587a5461db3b859b0f6e3effe5da33a22fc762d5d8a4364
 # The pdo_pgsql extension and Debian's Nginx package.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev nginx \
