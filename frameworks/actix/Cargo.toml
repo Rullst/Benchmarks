@@ -17,7 +17,7 @@ actix-csrf = "0.8"
 # actix-csrf 0.8 generates its tokens with a rand 0.8 RNG (`StdRng`, as in its
 # documentation).
 rand_08 = { package = "rand", version = "0.8" }
-actix-session = { version = "0.11", features = ["cookie-session"] }
+actix-session = { version = "0.12", features = ["cookie-session"] }
 argon2 = "0.6"
 
 # The same release profile for every Rust implementation (the one
