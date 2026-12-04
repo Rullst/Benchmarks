@@ -27,8 +27,8 @@ RESULTS_URL = "https://rullst.win/Benchmarks/"
 # The implementations the comparison page shows: the three it compares, two more references, the
 # full-stack and web frameworks of other languages, and the Rullst diagnostic; the page lists them by
 # overall position. A page that does not know a slug yet leaves its row out.
-SLUGS = ("rullst", "loco", "topcoat", "actix", "gin", "phoenix", "aspnet-core", "spring-boot", "rails",
-         "laravel", "django", "fastapi", "nestjs", "fastify", "rullst-minimal")
+SLUGS = ("rullst", "loco", "topcoat", "laravel-rust", "cot", "actix", "gin", "phoenix", "aspnet-core",
+         "spring-boot", "rails", "laravel", "django", "fastapi", "nestjs", "fastify", "rullst-minimal")
 THROUGHPUT = ("hello", "database", "application")
 # Flags of a category cell, as the README's tables mark them.
 FLAGS = {

@@ -8,6 +8,7 @@ and every number on this page is generated from the measurement output.
 - Results website: <https://rullst.win/Benchmarks/> (static pages that [site/](site/) renders from the files under `results/` with Rullst's `html!`)
 - Full results tables: [benchmarks_results.md](benchmarks_results.md)
 - Machine-readable results: <https://rullst.win/Benchmarks/data/latest.json> (see [Machine-readable results](#machine-readable-results))
+- Planned work and priorities: [ROADMAP.md](ROADMAP.md)
 
 ## How to read these results
 
@@ -1182,6 +1183,8 @@ name.
 | Rust | Actix Web | [frameworks/actix](frameworks/actix) |
 | Rust | Loco | [frameworks/loco](frameworks/loco) |
 | Rust | Topcoat (early 0.x) | [frameworks/topcoat](frameworks/topcoat) |
+| Rust | Laravel for Rust (early 0.x) | [frameworks/laravel-rust](frameworks/laravel-rust) |
+| Rust | Cot (early 0.x) | [frameworks/cot](frameworks/cot) |
 | Full-stack frameworks | Ruby on Rails | [frameworks/rails](frameworks/rails) |
 | Full-stack frameworks | Laravel | [frameworks/laravel](frameworks/laravel) |
 | Full-stack frameworks | Django | [frameworks/django](frameworks/django) |

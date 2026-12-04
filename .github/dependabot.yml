@@ -16,6 +16,8 @@ updates:
       - /frameworks/axum
       - /frameworks/axum-control
       - /frameworks/axum-no-ping
+      - /frameworks/cot
+      - /frameworks/laravel-rust
       - /frameworks/loco
       - /frameworks/topcoat
     schedule:
@@ -25,7 +27,7 @@ updates:
     groups:
       framework:
         patterns: ["*"]
-    open-pull-requests-limit: 6
+    open-pull-requests-limit: 8
   - package-ecosystem: npm
     directories:
       - /frameworks/fastify
@@ -110,11 +112,13 @@ updates:
       - /frameworks/axum
       - /frameworks/axum-control
       - /frameworks/axum-no-ping
+      - /frameworks/cot
       - /frameworks/django
       - /frameworks/fastapi
       - /frameworks/fastify
       - /frameworks/gin
       - /frameworks/laravel
+      - /frameworks/laravel-rust
       - /frameworks/loco
       - /frameworks/nestjs
       - /frameworks/phoenix
@@ -126,4 +130,4 @@ updates:
     groups:
       base-images:
         patterns: ["*"]
-    open-pull-requests-limit: 16
+    open-pull-requests-limit: 18

@@ -1,0 +1,47 @@
+{
+  "name": "Cot",
+  "language": "Rust",
+  "group": "rust",
+  "framework": "cot",
+  "framework_version": "0.8.0",
+  "version_package": "cot",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
+  "server": "Cot (Hyper/Tokio, debug = false)",
+  "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
+  "database_layer": "Cot ORM (#[model], get_by_primary_key, Query, update, begin/commit transaction; SQLx PostgreSQL pool, default 10 connections)",
+  "template_engine": "Askama 0.16 (compiled templates)",
+  "logging": "none",
+  "endpoints": [
+    "text",
+    "json",
+    "db-single",
+    "html",
+    "queries",
+    "updates",
+    "fortunes",
+    "world",
+    "worlds",
+    "world-update",
+    "form",
+    "me"
+  ],
+  "db_setup": "db.sql",
+  "database_note": "Cot 0.8.0 DatabaseConfig only accepts url and exposes no pool-size setting, so SQLx uses its default maximum of 10 connections instead of DB_POOL_SIZE (16).",
+  "phase2": {
+    "validation": "explicit form_urlencoded and serde_json parsing with integer and range checks for /world/{id}, /worlds, /form, and /login",
+    "csrf": {
+      "design": "token",
+      "mechanism": "32-byte random CSRF token stored in the PostgreSQL session and verified in constant time with subtle::ConstantTimeEq on POST /form and POST /login (403 on mismatch)",
+      "source": "library"
+    },
+    "session": {
+      "store": "postgresql",
+      "mechanism": "Cot SessionMiddleware (SessionStoreTypeConfig::Database -> cot__session) + AuthMiddleware + custom AuthBackend with password-auth Argon2id verification",
+      "source": "built-in"
+    },
+    "write_csrf": null
+  },
+  "maturity_note": "early 0.x framework",
+  "startup_timeout_s": 120,
+  "notes": "Uses Cot's built-in Router, #[cot::db::model] ORM, SessionMiddleware (PostgreSQL DbStore), AuthMiddleware, and compiled Askama templates. Cot 0.8.0 has no built-in CSRF middleware, so CSRF tokens are stored in the Cot session and checked with subtle::ConstantTimeEq."
+}

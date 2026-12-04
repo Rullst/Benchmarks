@@ -1,0 +1,57 @@
+{
+  "name": "Laravel for Rust",
+  "language": "Rust",
+  "group": "rust",
+  "framework": "laravel-rust",
+  "framework_version": "0.2.0",
+  "version_package": "laravel-rust",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
+  "server": "Laravel for Rust (Axum/Hyper, APP_ENV=production)",
+  "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
+  "database_layer": "Laravel ORM (#[model], find_or_fail, all, query builder, update!, db::transaction; SQLx 0.9 PostgreSQL pool, max_connections = DB_POOL_SIZE)",
+  "template_engine": "MiniJinja 2 (built-in view engine)",
+  "logging": "none (LOG_LEVEL=off)",
+  "endpoints": [
+    "text",
+    "json",
+    "db-single",
+    "html",
+    "queries",
+    "updates",
+    "fortunes",
+    "world",
+    "worlds",
+    "world-update",
+    "form",
+    "me"
+  ],
+  "db_setup": "db.sql",
+  "phase2": {
+    "validation": "#[laravel::input] + Valid<T> for /form and /login; strict serde_json + range check for PUT /world/{id}; explicit integer/range check for GET /worlds; Params<i32> for /world/{id}",
+    "csrf": {
+      "design": "token",
+      "mechanism": "PreventRequestForgery in the web group (Sec-Fetch-Site same-origin or encrypted XSRF-TOKEN / _token in session; 419 on mismatch)",
+      "source": "built-in"
+    },
+    "session": {
+      "store": "postgresql",
+      "mechanism": "StartSession + database driver (sessions table) + EncryptCookies + Auth<User> session guard",
+      "source": "built-in"
+    },
+    "write_csrf": null
+  },
+  "env": {
+    "APP_ENV": "production",
+    "APP_DEBUG": "false",
+    "APP_URL": "http://127.0.0.1:8080",
+    "APP_KEY": "base64:AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+    "DB_CONNECTION": "postgres",
+    "SESSION_DRIVER": "database",
+    "BCRYPT_ROUNDS": "10",
+    "SERVER_HOST": "0.0.0.0",
+    "LOG_LEVEL": "off"
+  },
+  "maturity_note": "early 0.x framework",
+  "startup_timeout_s": 120,
+  "notes": "Follows the official laravel/rust skeleton (mimalloc global allocator, database sessions, PreventRequestForgery on web routes) with Inertia omitted because all benchmark views are server-rendered with MiniJinja."
+}

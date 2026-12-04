@@ -1,0 +1,86 @@
+# Benchmarks Roadmap
+
+A planning document: intentions, not promises. It tracks planned additions to
+this benchmark suite and cross-framework diagnostics, in the same spirit as
+[Rullst's roadmap](https://github.com/Rullst/Rullst/blob/main/ROADMAP.md).
+
+## Current state
+
+- **Benchmarks v3** (phases 1 and 2, specified in
+  [docs/v3-spec.md](docs/v3-spec.md)) spans 20 folders under
+  [frameworks/](frameworks/) (16 ranked implementations including
+  `laravel-rust` and `cot`, the Axum baseline, `axum-control`, `axum-no-ping`,
+  and `rullst-minimal`).
+- The latest published results on `main` were measured with Rullst
+  `13.0.0-rc.2`. Stable **Rullst `13.0.0`** was published on crates.io on
+  2026-12-04 and is queued for its baseline measurement.
+
+## Priority plan
+
+### P0 — Stable 13.0 baseline & roadmap
+
+1. **Publish the Rullst `13.0.0` stable baseline** on the unchanged v3 harness
+   so Rullst `13.1` optimizations have an official, immutable `13.0.0` "before"
+   reference.
+2. **Keep this roadmap updated** alongside [README.md](README.md) and
+   [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### P1 — Direct Rust full-stack peers & 13.1 cross-framework diagnostics
+
+1. **Add Laravel for Rust** (`frameworks/laravel-rust`) — **implemented, awaiting
+   first `13.0.0` CI run**: Tokio/Axum batteries-included framework (`laravel-rust`
+   crate), providing a direct Rust peer to Rullst, Loco, and Topcoat as well as
+   a contrast with Laravel on PHP-FPM.
+2. **Add the three cross-framework diagnostics planned for Rullst 13.1**
+   (**implemented in harness/aggregator/report, awaiting first `13.0.0` CI run**,
+   see [Rullst's 13.1 plan](https://github.com/Rullst/Rullst/blob/main/ROADMAP.md#next-131)),
+   reported in [benchmarks_results.md](benchmarks_results.md) and **not ranked**:
+   - **Database statements per request** for each endpoint (reusing
+     `pg_stat_statements`, which conformance already queries);
+   - **Container image size** (recorded from `docker image inspect` after the
+     build);
+   - **Build time** (recorded with runner CPU and build-cache state disclosed,
+     unranked because hosted runner CPU models vary).
+3. **Add Cot** (`frameworks/cot`) — **implemented, awaiting first `13.0.0` CI run**:
+   Django-inspired batteries-included Rust web framework, completing the set of
+   full-stack Rust peers alongside Rullst, Loco, Topcoat, and Laravel for Rust.
+
+### P2 — Rullst 13.1 performance cycle
+
+- **Before-and-after Benchmarks v3 measurements** for the performance work in
+  Rullst `13.1` (`save()` without a per-row transaction, generated middleware
+  stack cost, `html!` loops, and pools built outside `Orm`).
+- **Scope boundary:** deep Rullst-only diagnostics (CPU flame graphs,
+  allocation profiles, per-layer middleware measurements, SSE/WebSocket load,
+  and workloads recorded from real applications) live in
+  [Rullst/Rullst](https://github.com/Rullst/Rullst), not in this
+  cross-framework repository.
+
+### P3 — Optional post-13.1 expansions & v4 candidates
+
+- **Add AdonisJS** (`frameworks/adonisjs`): full-stack TypeScript peer (Lucid
+  ORM, built-in CSRF, sessions, validation, Edge templates), complementing
+  Fastify and NestJS in the Node/TypeScript ecosystem.
+- **Candidate ideas for a future v4** (addressing gaps documented under
+  [What this benchmark does not measure](README.md#what-this-benchmark-does-not-measure)):
+  - open-loop load testing for latency without coordinated omission;
+  - HTTP/2, TLS, and response compression;
+  - multipart forms, file uploads, and larger payloads;
+  - login and password-hashing throughput as a dedicated measurement;
+  - separating the database onto its own host or isolating network round-trip
+    latency.
+
+## Inclusion criteria for new frameworks
+
+Each ranked implementation adds **3 GitHub Actions jobs × 5 rounds** per
+official run and requires ongoing maintenance across all 12 endpoints and
+monthly dependency updates. New additions should:
+
+1. **Fill a real architectural or ecosystem gap** among full-stack or major
+   reference frameworks rather than duplicating an already-represented stack.
+2. **Follow the framework's own documented production recommendations**
+   (release build, standard ORM/database layer, standard template engine,
+   built-in or documented CSRF/session mechanisms, pinned base images and
+   lockfile) as specified in [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Pass every sequential and concurrent conformance check** with zero errors
+   before entering official runs.
