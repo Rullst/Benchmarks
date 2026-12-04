@@ -1,4 +1,4 @@
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS build
+FROM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download && go mod verify
@@ -12,7 +12,7 @@ RUN { echo "go $(go env GOVERSION | sed 's/^go//')"; \
 # `docker build --target lockfile --output <dir>` resolves go.mod and go.sum
 # from scratch (Go is not needed locally); the image itself uses the
 # committed files.
-FROM golang:1.27.4-trixie@sha256:b54b2639de8c1bfe538ec5ffc45f29b1932235ac5f6d63c059853646677112d9 AS resolve
+FROM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28 AS resolve
 WORKDIR /src
 COPY go.mod *.go ./
 RUN go mod tidy
