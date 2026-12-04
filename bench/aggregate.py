@@ -39,6 +39,7 @@ from measure import (CAPACITY_RUNS, MIN_ROWS_UPDATED, WRITE_CHECKS, ratios as ro
 from release_check import semver_key  # noqa: E402
 from reading import reading_markdown, reading_text  # noqa: E402
 from site_summary import site_summary  # noqa: E402
+from stats import summary as stat_summary  # noqa: E402
 from report import (READING_END, READING_START, put_flags, put_note, render_readme_table,  # noqa: E402
                     render_results, replace_between_markers)
 
@@ -91,6 +92,39 @@ def parse_versions(text: str) -> dict:
     return versions
 
 
+def _pool_build(entries: list[dict | None]) -> dict:
+    """Pool container image size and build duration stats across job entries."""
+    builds = [e.get("build") or {} for e in entries if e and e.get("build")]
+    if not builds:
+        return {}
+    out = {k: next((b[k] for b in builds if b.get(k) is not None), None)
+           for k in ("image_size_mib", "build_args", "base_images")}
+    secs = [float(b["build_seconds"]) for b in builds if b.get("build_seconds") is not None]
+    sec_stats = stat_summary(secs)
+    out["build_seconds"] = round(sec_stats["median"], 1) if sec_stats else None
+    if sec_stats:
+        out["build_seconds_stats"] = sec_stats
+    return out
+
+
+def _pool_statements(entries: list[dict | None]) -> dict[str, float]:
+    """Pool median per-request SQL statement counts from conformance across job entries."""
+    by_ep: dict[str, list[float]] = {}
+    for entry in entries:
+        if not entry:
+            continue
+        stmts = (entry.get("conformance") or {}).get("statements_per_request") or {}
+        for ep, count in stmts.items():
+            if count is not None:
+                by_ep.setdefault(ep, []).append(float(count))
+    out = {}
+    for ep, vals in sorted(by_ep.items()):
+        s = stat_summary(vals)
+        if s:
+            out[ep] = round(s["median"], 2)
+    return out
+
+
 def _row(slug: str, manifest: dict, entry: dict | None) -> dict:
     row = {
         "slug": slug,
@@ -131,8 +165,11 @@ def _row(slug: str, manifest: dict, entry: dict | None) -> dict:
     if entry is None:
         row["problem"] = "no result in this run"
         return row
+    row["build"] = _pool_build([entry])
+    stmts = _pool_statements([entry])
+    if stmts:
+        row["statements_per_request"] = stmts
     build = entry.get("build") or {}
-    row["build"] = {k: build.get(k) for k in ("image_size_mib", "build_seconds", "build_args", "base_images")}
     row["versions"] = parse_versions(build.get("versions", ""))
     resolved = row["versions"].get(manifest.get("version_package", ""))
     if resolved:
@@ -254,8 +291,15 @@ def framework_row(slug: str, jobs: list[dict]) -> tuple[dict, list[dict]]:
     # the folder's current values (they label rows; they change no number).
     current = _manifest(slug)
     manifest = dict(manifest, **{k: current[k] for k in PRESENTATION if k in current and k not in manifest})
+    all_entries = [job["implementations"].get(slug) for job in jobs if job["implementations"].get(slug)]
     if not measured:
         row = _row(slug, manifest, first)
+        pooled_build = _pool_build(all_entries)
+        if pooled_build:
+            row["build"] = pooled_build
+        stmts = _pool_statements(all_entries)
+        if stmts:
+            row["statements_per_request"] = stmts
         row["jobs"] = [_job_brief(slug, job) for job in jobs]
         return row, []
     own_all, ref_all, per_job, by_model = [], [], [], []
@@ -274,6 +318,12 @@ def framework_row(slug: str, jobs: list[dict]) -> tuple[dict, list[dict]]:
     pooled = dict(measured[0]["implementations"][slug], rounds=own_all, summary=summarize(own_all),
                   status="crashed" if any(r.get("crashed") for r in own_all) else "measured")
     row = _row(slug, manifest, pooled)
+    pooled_build = _pool_build(all_entries)
+    if pooled_build:
+        row["build"] = pooled_build
+    stmts = _pool_statements([job["implementations"][slug] for job in measured])
+    if stmts:
+        row["statements_per_request"] = stmts
     row["jobs"] = [_job_brief(slug, job) for job in jobs]
     row["ratios"] = round_ratios(own_all, ref_all)
     row["ratios_by_cpu_model"] = per_cpu_model(by_model)
@@ -355,6 +405,7 @@ def combine(jobs: list[dict], requested: list[str] | None = None) -> dict:
             base_entry = base_entry or entry
             if entry.get("rounds"):
                 base_rounds += entry["rounds"]
+    base_entries = [j["implementations"].get(baseline) for j in jobs if j["implementations"].get(baseline)]
     if base_rounds:
         pooled = dict(base_entry, summary=summarize(base_rounds), rounds=base_rounds,
                       status="crashed" if any(r.get("crashed") for r in base_rounds) else "measured")
@@ -364,6 +415,12 @@ def combine(jobs: list[dict], requested: list[str] | None = None) -> dict:
                                if j["implementations"].get(baseline, {}).get("rounds")]
     else:
         base_row = _row(baseline, base_manifest, base_entry)
+    base_build = _pool_build(base_entries)
+    if base_build:
+        base_row["build"] = base_build
+    base_stmts = _pool_statements(base_entries)
+    if base_stmts:
+        base_row["statements_per_request"] = base_stmts
     base_row["is_baseline"] = True
     rows.append(base_row)
 

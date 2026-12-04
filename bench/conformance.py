@@ -326,6 +326,114 @@ def statements(config: dict, table: str) -> dict:
     return dict(zip(("select_calls", "select_rows", "update_calls", "update_rows", "ordered_selects"), values))
 
 
+ALL_STATEMENTS_SQL = r"""
+SELECT coalesce(sum(calls), 0), coalesce(sum(rows), 0)
+FROM pg_stat_statements
+WHERE lower(query) ~ '^\s*(with\M.*)?\(?\s*(select|insert|update|delete)\M'
+  AND lower(query) !~ 'pg_stat_statements'
+"""
+
+
+def all_statements(config: dict) -> dict:
+    """All SQL DML statements (SELECT/INSERT/UPDATE/DELETE) since reset_statements."""
+    values = [int(float(v)) for v in psql(config, ALL_STATEMENTS_SQL).split("|")]
+    return dict(zip(("calls", "rows"), values))
+
+
+def measure_statements(port: int, config: dict, endpoints, manifest: dict | None = None,
+                       samples: int = 5) -> dict[str, float]:
+    """Count average SQL DML statements executed per request for each DB endpoint."""
+    import conformance_phase2
+    import sessions
+    from common import phase2
+
+    settings = phase2(manifest or {})
+    counts: dict[str, float] = {}
+    simple_gets = (
+        ("db-single", "/db-single"),
+        ("queries", "/queries?queries=20"),
+        ("updates", "/updates?queries=20"),
+        ("fortunes", "/fortunes"),
+        ("world", "/world/1"),
+        ("worlds", "/worlds?min=1&max=10000&limit=20&page=1"),
+    )
+    for ep, path in simple_gets:
+        if ep not in endpoints:
+            continue
+        try:
+            reset_statements(config)
+            ok = True
+            for _ in range(samples):
+                resp = sessions.send(port, "GET", path, {"Accept": "*/*"})
+                if resp.status != 200:
+                    ok = False
+                    break
+            if ok:
+                counts[ep] = round(all_statements(config)["calls"] / samples, 2)
+        except Exception:  # noqa: BLE001 - diagnostic must never abort a passing check
+            continue
+
+    if "world-update" in endpoints:
+        try:
+            wh = conformance_phase2.write_headers(port, settings)
+            reset_statements(config)
+            ok = True
+            for i in range(samples):
+                val = 101 if i % 2 == 0 else 202
+                resp = sessions.send(port, "PUT", "/world/1", {"Content-Type": "application/json", **wh},
+                                     json.dumps({"randomNumber": val}).encode())
+                if resp.status != 200:
+                    ok = False
+                    break
+            if ok:
+                counts["world-update"] = round(all_statements(config)["calls"] / samples, 2)
+        except Exception:  # noqa: BLE001
+            pass
+
+    if "form" in endpoints:
+        browser = sessions.Browser(port)
+        try:
+            total = 0
+            ok = True
+            for _ in range(samples):
+                _, fields = sessions.load_form(browser, "/form")
+                reset_statements(config)
+                resp = browser.post_form("/form", [*fields, ("name", "Bench"), ("randomNumber", "7")])
+                if resp.status != 200:
+                    ok = False
+                    break
+                total += all_statements(config)["calls"]
+            if ok:
+                counts["form"] = round(total / samples, 2)
+        except Exception:  # noqa: BLE001
+            pass
+        finally:
+            browser.close()
+
+    if "me" in endpoints:
+        try:
+            resp, _, session = sessions.login(port, "user7")
+            if resp.status in sessions.LOGIN_OK:
+                headers = {"Accept": "application/json"}
+                if session.cookie:
+                    headers["Cookie"] = session.cookie
+                if session.bearer:
+                    headers["Authorization"] = f"Bearer {session.bearer}"
+                reset_statements(config)
+                ok = True
+                for _ in range(samples):
+                    r = sessions.send(port, "GET", "/me", headers)
+                    if r.status != 200:
+                        ok = False
+                        break
+                if ok:
+                    counts["me"] = round(all_statements(config)["calls"] / samples, 2)
+        except Exception:  # noqa: BLE001
+            pass
+
+    return counts
+
+
 def _queries_path(endpoint: str, value: str | None) -> str:
     return endpoint if value is None else f"{endpoint}?queries={value}"
 
@@ -395,14 +503,20 @@ def run_checks(port: int, config: dict, row_id: int = 1, endpoints: list[str] | 
         # Imported here: conformance_phase2 reuses this module's helpers.
         import conformance_phase2
         conformance_phase2.run_checks(port, config, endpoints, manifest, record)
+        passed = bool(checks) and all(c["ok"] for c in checks)
+        stmts = measure_statements(port, config, endpoints, manifest) if passed else {}
     except (OSError, http.client.HTTPException) as exc:
         record("connection", f"{type(exc).__name__}: {exc}")
+        stmts = {}
     finally:
         conn.close()
         # Leave the table as init.sql created it.
         psql(config, "UPDATE world SET randomnumber = 1 + (id * 7919) % 10000")
 
-    return {"passed": bool(checks) and all(c["ok"] for c in checks), "checks": checks}
+    result = {"passed": bool(checks) and all(c["ok"] for c in checks), "checks": checks}
+    if stmts:
+        result["statements_per_request"] = stmts
+    return result
 
 
 def check_queries(get, config: dict) -> str | None:

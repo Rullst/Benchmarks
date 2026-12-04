@@ -461,6 +461,46 @@ class AggregateTests(unittest.TestCase):
         self.assertIn("avg_latency_ms", rullst)
         self.assertNotIn("implementations", doc)
 
+    def test_diagnostic_build_and_statements_tables(self):
+        # Empty build / statements produce no diagnostic tables.
+        plain = aggregate.combine([fake_job("rullst", 0.9)], ["rullst"])
+        plain_full = report.render_results(plain)
+        self.assertNotIn("## Diagnostics: container image size and build time", plain_full)
+        self.assertNotIn("## Diagnostics: database statements per request", plain_full)
+
+        # Populated across multiple jobs pools medians and renders unranked tables only in render_results.
+        j1 = fake_job("rullst", 0.9)
+        j2 = fake_job("rullst", 1.0)
+        j1["implementations"]["rullst"]["build"].update(image_size_mib=24.5, build_seconds=40.0)
+        j2["implementations"]["rullst"]["build"].update(image_size_mib=24.5, build_seconds=50.0)
+        j1["implementations"]["rullst"]["conformance"] = {
+            "passed": True,
+            "statements_per_request": {"db-single": 1.0, "queries": 20.0, "world-update": 2.0},
+        }
+        j2["implementations"]["rullst"]["conformance"] = {
+            "passed": True,
+            "statements_per_request": {"db-single": 1.0, "queries": 20.0, "world-update": 1.0},
+        }
+        j1["implementations"]["axum"]["build"].update(image_size_mib=18.2, build_seconds=30.0)
+        j2["implementations"]["axum"]["build"].update(image_size_mib=18.2, build_seconds=34.0)
+        combined = aggregate.combine([j1, j2], ["rullst"])
+        rullst = next(r for r in combined["implementations"] if r["slug"] == "rullst")
+        self.assertAlmostEqual(rullst["build"]["image_size_mib"], 24.5)
+        self.assertAlmostEqual(rullst["build"]["build_seconds"], 45.0)
+        self.assertAlmostEqual(rullst["build"]["build_seconds_stats"]["min"], 40.0)
+        self.assertAlmostEqual(rullst["build"]["build_seconds_stats"]["max"], 50.0)
+        self.assertEqual(rullst["statements_per_request"], {"db-single": 1.0, "queries": 20.0, "world-update": 1.5})
+
+        full = report.render_results(combined)
+        self.assertIn("## Diagnostics: container image size and build time", full)
+        self.assertIn("| Rullst | 24.5 | 45.0 | 40.0–50.0 |", full)
+        self.assertIn("## Diagnostics: database statements per request", full)
+        self.assertIn("| Rullst | 1 | 20 | 1.5 |", full)
+
+        readme_table = report.render_readme_table(combined)
+        self.assertNotIn("## Diagnostics: container image size and build time", readme_table)
+        self.assertNotIn("## Diagnostics: database statements per request", readme_table)
+
     def test_site_summary_is_the_compact_bilingual_site_file(self):
         import json
         import site_summary

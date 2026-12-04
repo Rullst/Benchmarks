@@ -178,6 +178,77 @@ def put_note(rows: list[dict]) -> str:
             "Application score do not measure a write; the publication gate refuses these results.")
 
 
+STATEMENT_ENDPOINTS = (
+    ("db-single", "/db-single"),
+    ("queries", "/queries (20)"),
+    ("updates", "/updates (20)"),
+    ("fortunes", "/fortunes"),
+    ("world", "/world/{id}"),
+    ("worlds", "/worlds"),
+    ("world-update", "PUT /world/{id}"),
+    ("form", "POST /form"),
+    ("me", "/me"),
+)
+
+
+def _format_stmt_count(value) -> str:
+    if value is None:
+        return "–"
+    num = float(value)
+    if abs(num - round(num)) < 1e-6:
+        return str(int(round(num)))
+    return f"{num:.2f}".rstrip("0").rstrip(".")
+
+
+def build_table(rows: list[dict]) -> str:
+    """Unranked container image size and build time diagnostic table for benchmarks_results.md."""
+    built = [r for r in rows if (r.get("build") or {}).get("image_size_mib") is not None
+             or (r.get("build") or {}).get("build_seconds") is not None]
+    if not built:
+        return ""
+    lines = []
+    for row in built:
+        build = row.get("build") or {}
+        sec_stats = build.get("build_seconds_stats") or {}
+        if sec_stats.get("n", 0) > 1:
+            sec_range = f"{_num(sec_stats['min'], 1)}–{_num(sec_stats['max'], 1)}"
+        else:
+            sec_range = "–"
+        lines.append([
+            _label(row),
+            _num(build.get("image_size_mib"), 1),
+            _num(build.get("build_seconds"), 1),
+            sec_range,
+        ])
+    return "\n".join([
+        "## Diagnostics: container image size and build time", "",
+        "Unranked build diagnostics (`docker image inspect` image size and `docker build` duration). "
+        "Build time depends on the hosted runner CPU model and build cache state.", "",
+        _table(["Implementation", "Image size (MiB)", "Build time (s)", "Build range (s)"], lines), "",
+    ])
+
+
+def statements_table(rows: list[dict]) -> str:
+    """Unranked SQL statements-per-request diagnostic table for benchmarks_results.md."""
+    active = [r for r in rows if r.get("statements_per_request")]
+    if not active:
+        return ""
+    columns = [(ep, label) for ep, label in STATEMENT_ENDPOINTS
+               if any(ep in (r.get("statements_per_request") or {}) for r in active)]
+    if not columns:
+        return ""
+    lines = [
+        [_label(row)] + [_format_stmt_count((row.get("statements_per_request") or {}).get(ep)) for ep, _ in columns]
+        for row in active
+    ]
+    return "\n".join([
+        "## Diagnostics: database statements per request", "",
+        "Unranked count of SQL DML statements (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) executed per request "
+        "in PostgreSQL `pg_stat_statements` during conformance checks (queries/updates use `queries=20`).", "",
+        _table(["Implementation"] + [label for _, label in columns], lines), "",
+    ])
+
+
 TEXT_COLUMNS = {"Implementation", "Version", "Language", "Notes", "Status", "Reason", "Group", "Runtime",
                 "Server", "Workers", "Database layer", "Templates", "Overall", "Hello world", "Database",
                 "Application", "Memory (high-water mark)", "Startup", "Stability", "CSRF", "Session store",
@@ -1020,6 +1091,14 @@ def render_results(data: dict, review: bool = False) -> str:
     nm = _not_measured(rows)
     if nm:
         parts.append(nm)
+
+    bt = build_table(rows)
+    if bt:
+        parts.append(bt)
+
+    st = statements_table(rows)
+    if st:
+        parts.append(st)
 
     parts += ["## Implementations", ""]
     lines = [[_label(r), GROUPS.get(r["group"], r["group"]), r["framework_version"], r["runtime"], r["server"],
