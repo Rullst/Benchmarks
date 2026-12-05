@@ -42,12 +42,12 @@ and every number on this page is generated from the measurement output.
 In short, for Rullst as generated (Axum = 1.00×):
 
 - Level with Axum (within the tie margin, ≈): Memory (high-water mark) 1.00× and Startup 1.00×; in Memory (high-water mark) and Startup, its value and Axum's both count as the score's floor (64 MiB and 1 s).
-- Behind Axum (outside the tie margin): Hello world 0.51×, Database 0.94× and Application 0.78×.
-- Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`, is level with Axum in Hello world 1.00× and Database 1.03×, so the gap there is roughly the cost of `Server`'s production stack (the WAF, CSRF protection, secure cookies and secure headers, on in every generated application), `Server` itself included; it is also behind Axum in Application 0.93×, so that stack does not account for all of the gap there.
-- Peak RAM after the 125 logins of the application endpoints, which no score includes: 470 MiB, against 927 MiB for Axum on the same runners.
+- Behind Axum (outside the tie margin): Hello world 0.55×, Database 0.95× and Application 0.78×.
+- Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`, is level with or above Axum in Hello world 1.00× and Database 1.05×, so the gap there comes from `Server`'s production stack (the WAF, CSRF protection, secure cookies and secure headers, on in every generated application), `Server` itself included; it is also behind Axum in Application 0.95×, so that stack does not account for all of the gap there.
+- Peak RAM after the 125 logins of the application endpoints, which no score includes: 472 MiB, against 928 MiB for Axum on the same runners.
 - Stability (whether it keeps working under heavier load; not a score): pass.
 
-Rullst as `cargo rullst new` generates it (13.0.0-rc.2, with its production middleware) is in positions 4–6 of 14 in the overall score, at 0.78× Axum (Axum = 1.00); in the same group as Loco (0.77×), Fastify (0.68×); the closest scores outside its group are Gin (0.84×, higher) and ASP.NET Core (0.49×, lower). By category: Hello world positions 3–7 of 14 (0.51×); Database positions 3–7 of 14 (0.94×); Application positions 5–6 of 14 (0.78×); Memory (high-water mark) positions 1–5 of 14 (1.00×); Startup positions 1–13 of 14 (1.00×). Memory: its RAM high-water mark under the Tier 3 load was 12 MiB (Axum: 17 MiB on the same runners), both counted as the 64 MiB floor of the Memory score; after the 125 logins of the application endpoints its peak was 470 MiB (Axum: 927 MiB), which no score includes. This benchmark is maintained by Rullst's maintainer, who also wrote every implementation in it and designed the method ([Authorship](#authorship)).
+Rullst as `cargo rullst new` generates it (13.0.0, with its production middleware) is in positions 4–6 of 16 in the overall score, at 0.80× Axum (Axum = 1.00); in the same group as Loco (0.77×), Laravel for Rust (0.74×); the closest scores outside its group are Gin (0.84×, higher) and Cot (0.64×, lower). By category: Hello world positions 3–10 of 16 (0.55×); Database positions 4–6 of 16 (0.95×); Application position 5 of 16 (0.78×); Memory (high-water mark) positions 1–7 of 16 (1.00×); Startup positions 1–15 of 16 (1.00×). Memory: its RAM high-water mark under the Tier 3 load was 13 MiB (Axum: 17 MiB on the same runners), both counted as the 64 MiB floor of the Memory score; after the 125 logins of the application endpoints its peak was 472 MiB (Axum: 928 MiB), which no score includes. This benchmark is maintained by Rullst's maintainer, who also wrote every implementation in it and designed the method ([Authorship](#authorship)).
 <!-- reading:end -->
 
 Deeper performance tests of Rullst alone (CPU and allocation profiles, the
@@ -110,53 +110,57 @@ They are not part of this cross-framework benchmark.
 ## Results
 
 <!-- results:start -->
-> Measured on 2026-12-01 with **Rullst 13.0.0-rc.2** (from crates.io) on GitHub-hosted runners (4 vCPUs; each server limited to 2 vCPUs, the two SMT threads of one physical core on every runner, and 2 GiB). Each implementation ran 5 rounds on each of 3 runners (jobs), alternating which side goes first with the Axum baseline measured on the same runner (ABBA); values are medians over every round pair. Runner CPUs per job: EPYC 9V74 ×19, EPYC 7763 ×17, EPYC 9V45 ×6, Xeon 6975P-C ×5, Xeon PLATINUM 8573C ×3, Xeon Platinum 8370C CPU @ 2.80GHz ×1; each row names its own. Ratios to Axum (1.00 = Axum) cancel much of the difference between runners, so the tables lead with them, but not all of it: in these results one implementation's score in a category differed between jobs on two CPU models by up to 31% for the Rust and Go implementations (Rullst (as generated)'s Hello world score: 0.49 on EPYC 7763, 0.65 on EPYC 9V45) and by up to 84% for the others (Fastify's Hello world score: 0.34 on EPYC 7763, 0.62 on EPYC 9V45). The tie margins include these differences. These results update automatically when a new Rullst version is published on crates.io. Last update: 2026-12-02.
+> Measured on 2026-12-04 with **Rullst 13.0.0** (from crates.io) on GitHub-hosted runners (4 vCPUs; each server limited to 2 vCPUs, the two SMT threads of one physical core on every runner, and 2 GiB). Each implementation ran 5 rounds on each of 3 runners (jobs), alternating which side goes first with the Axum baseline measured on the same runner (ABBA); values are medians over every round pair. Runner CPUs per job: EPYC 7763 ×22, EPYC 9V74 ×19, EPYC 9V45 ×9, Xeon Platinum 8370C CPU @ 2.80GHz ×4, Xeon 6975P-C ×3; each row names its own. Ratios to Axum (1.00 = Axum) cancel much of the difference between runners, so the tables lead with them, but not all of it: in these results one implementation's score in a category differed between jobs on two CPU models by up to 57% for the Rust and Go implementations (Laravel for Rust's Hello world score: 0.44 on EPYC 7763, 0.68 on EPYC 9V45) and by up to 85% for the others (NestJS's Hello world score: 0.29 on EPYC 7763, 0.53 on EPYC 9V45). The tie margins include these differences. These results update automatically when a new Rullst version is published on crates.io. Last update: 2026-12-05.
 
-Source: [workflow run 46755419231](https://github.com/Rullst/Benchmarks/actions/runs/46755419231). Full tables, ranges and flags: [benchmarks_results.md](benchmarks_results.md); dashboard: <https://rullst.win/Benchmarks/>.
+Source: [workflow run 47360579693](https://github.com/Rullst/Benchmarks/actions/runs/47360579693). Full tables, ranges and flags: [benchmarks_results.md](benchmarks_results.md); dashboard: <https://rullst.win/Benchmarks/>.
 
-**Database-layer defaults.** The Database and Application rankings partly measure the defaults of each stack's database layer, and they differ: SQLx (Axum, Actix Web, Loco) tests each pooled connection with a round trip before handing it out (`test_before_acquire`, on by default; the unranked `axum-no-ping` diagnostic, measured for Axum only, shows its size: in these results Axum scored 1.23 in Database and 1.15 in Application with it switched off); since 13.0.0-rc.1, Rullst's ORM turns that test off and pings a PostgreSQL connection only after 500 ms idle (earlier releases kept SQLx's default); node-postgres (Fastify, NestJS) sends unprepared statements; Laravel on PHP-FPM opens a new PostgreSQL connection for every request; Npgsql (ASP.NET Core) resets a pooled connection's state before each query EF Core runs; GORM (Gin) wraps each write in a transaction by default (`SkipDefaultTransaction` off); Rails uses 6 of its 16 connections. [Fairness](README.md#fairness) and each folder README list the settings that were changed from the defaults, and why.
+**Database-layer defaults.** The Database and Application rankings partly measure the defaults of each stack's database layer, and they differ: SQLx (Axum, Actix Web, Loco) tests each pooled connection with a round trip before handing it out (`test_before_acquire`, on by default; the unranked `axum-no-ping` diagnostic, measured for Axum only, shows its size: in these results Axum scored 1.23 in Database and 1.14 in Application with it switched off); since 13.0.0-rc.1, Rullst's ORM turns that test off and pings a PostgreSQL connection only after 500 ms idle (earlier releases kept SQLx's default); node-postgres (Fastify, NestJS) sends unprepared statements; Laravel on PHP-FPM opens a new PostgreSQL connection for every request; Npgsql (ASP.NET Core) resets a pooled connection's state before each query EF Core runs; GORM (Gin) wraps each write in a transaction by default (`SkipDefaultTransaction` off); Rails uses 6 of its 16 connections. [Fairness](README.md#fairness) and each folder README list the settings that were changed from the defaults, and why.
 
 | Implementation | Version | Language | /json vs Axum | /html vs Axum | /db-single vs Axum | /queries vs Axum | /updates vs Axum | /fortunes vs Axum | /json req/s (Axum) | Idle RAM (MiB) | Peak RAM (MiB) | Runner CPUs |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Axum – baseline | 0.8.9 | Rust | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 162,890 | 1.1 | 17.2 | EPYC 9V74 ×19, EPYC 7763 ×17, EPYC 9V45 ×6, Xeon 6975P-C ×5, Xeon PLATINUM 8573C ×3, Xeon Platinum 8370C CPU @ 2.80GHz ×1 |
-| Actix Web | 4.19.0 | Rust | 1.16 | 1.16 | 0.99 | 0.99 | 0.99 | 0.81 | 189,727 (162,608) | 2.2 | 11.9 | EPYC 9V74, EPYC 9V74, EPYC 9V74 |
-| Loco | 1.3.1 | Rust | 0.51 | 0.48 | 0.99 | 0.99 | 0.93 | 0.58 | 88,666 (165,099) | 3.1 | 16.9 | Xeon 6975P-C, EPYC 9V74, EPYC 7763 |
-| Rullst (as generated) | 13.0.0-rc.2 | Rust | 0.52 | 0.49 | 1.12 | 1.16 | 0.91 | 0.72 | 57,996 (113,144) | 1.5 | 12.4 | EPYC 7763, EPYC 7763, EPYC 9V45 |
-| Topcoat | 0.12.1 | Rust | 0.78 | 0.75 | 1.40 | 1.42 | 1.38 | 0.79 | 136,896 (173,558) | 1.2 | 11.9 | Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V74, Xeon 6975P-C |
-| ASP.NET Core | 10.0.15 | C# | 0.55 | 0.34 | 0.31 | 0.76 | 1.19 | 0.24 | 98,085 (186,786) | 30.1 | 127.7 | Xeon PLATINUM 8573C, Xeon PLATINUM 8573C, EPYC 7763 |
-| Django | 6.1.3 | Python | 0.03 | 0.03 | 0.15 | 0.30 | 0.39 | 0.07 | 3,574 (113,628) | 104.4 | 118.7 | EPYC 7763, EPYC 7763, EPYC 7763 |
-| Laravel | 13.42.0 | PHP | 0.01 | 0.00 | 0.02 | 0.17 | 0.28 | 0.01 | 713 (126,075) | 37.4 | 83.7 | EPYC 9V74, EPYC 9V74, EPYC 7763 |
-| NestJS | 12.5.0 | TypeScript | 0.34 | 0.29 | 0.68 | 0.54 | 0.64 | 0.42 | 55,131 (165,488) | 192.3 | 256.1 | EPYC 9V45, EPYC 9V74, EPYC 9V74 |
-| Phoenix | 1.8.16 | Elixir | 0.17 | 0.13 | 0.75 | 1.25 | 1.33 | 0.42 | 27,532 (163,766) | 136.7 | 157.4 | EPYC 9V74, EPYC 7763, EPYC 9V45 |
-| Ruby on Rails | 8.1.4.1 | Ruby | 0.01 | 0.01 | 0.10 | 0.68 | 0.71 | 0.06 | 1,856 (132,210) | 106.8 | 417.4 | EPYC 7763, EPYC 9V74, Xeon 6975P-C |
-| Spring Boot | 4.1.2 | Java | 0.25 | 0.17 | 0.50 | 1.30 | 1.54 | 0.16 | 38,325 (159,966) | 233.2 | 458.1 | EPYC 9V74, EPYC 7763, EPYC 9V74 |
-| FastAPI | 0.163.0 | Python | 0.08 | 0.06 | 0.10 | 0.23 | 0.27 | 0.07 | 12,587 (163,333) | 170.0 | 191.0 | EPYC 9V74, EPYC 9V45, EPYC 9V74 |
-| Fastify | 5.12.8 | JavaScript | 0.57 | 0.44 | 0.79 | 0.76 | 0.88 | 0.72 | 138,520 (207,529) | 101.6 | 171.0 | EPYC 7763, EPYC 9V45, Xeon 6975P-C |
-| Gin | 1.12.0 | Go | 0.47 | 0.44 | 1.28 | 1.32 | 1.38 | 0.54 | 77,424 (163,690) | 3.8 | 26.5 | EPYC 9V74, EPYC 7763, EPYC 9V74 |
-| Axum (test_before_acquire off) – diagnostic, unranked | 0.8.9 | Rust | 1.00 | 0.99 | 1.15 | 1.18 | 1.19 | 1.23 | 116,177 (116,469) | 1.1 | 15.2 | EPYC 9V45, EPYC 7763, EPYC 7763 |
-| Axum (A/A control) – A/A control, unranked | 0.8.9 | Rust | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 164,467 (163,861) | 1.2 | 17.0 | EPYC 9V74, EPYC 9V74, Xeon PLATINUM 8573C |
+| Axum – baseline | 0.8.9 | Rust | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 162,655 | 1.2 | 17.2 | EPYC 7763 ×22, EPYC 9V74 ×19, EPYC 9V45 ×9, Xeon Platinum 8370C CPU @ 2.80GHz ×4, Xeon 6975P-C ×3 |
+| Actix Web | 4.20.0 | Rust | 1.20 | 1.17 | 0.99 | 0.99 | 0.99 | 0.83 | 189,718 (160,257) | 2.2 | 11.9 | EPYC 9V74, EPYC 9V74, EPYC 7763 |
+| Cot | 0.8.0 | Rust | 0.36 | 0.36 | 0.99 | 0.98 | 1.19 | 0.69 | 40,579 (113,966) | 1.2 | 17.1 | Xeon 6975P-C, EPYC 7763, EPYC 7763 |
+| Laravel for Rust | 0.2.0 | Rust | 0.50 | 0.36 | 1.32 | 1.39 | 1.45 | 0.77 | 56,243 (114,610) | 15.9 | 36.8 | EPYC 9V45, EPYC 7763, EPYC 7763 |
+| Loco | 1.3.1 | Rust | 0.52 | 0.47 | 0.99 | 0.99 | 0.96 | 0.61 | 59,050 (114,467) | 3.1 | 15.7 | EPYC 7763, EPYC 7763, EPYC 9V74 |
+| Rullst (as generated) | 13.0.0 | Rust | 0.57 | 0.52 | 1.13 | 1.16 | 0.92 | 0.75 | 93,434 (163,304) | 1.5 | 13.1 | EPYC 7763, EPYC 9V45, EPYC 9V74 |
+| Topcoat | 0.12.1 | Rust | 0.82 | 0.75 | 1.36 | 1.44 | 1.41 | 0.80 | 91,729 (113,695) | 1.4 | 11.2 | EPYC 9V74, EPYC 7763, EPYC 7763 |
+| ASP.NET Core | 10.0.15 | C# | 0.57 | 0.32 | 0.40 | 0.76 | 1.19 | 0.27 | 91,195 (172,427) | 30.1 | 128.2 | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V45 |
+| Django | 6.1.3 | Python | 0.03 | 0.03 | 0.13 | 0.29 | 0.37 | 0.07 | 6,106 (204,947) | 104.3 | 118.6 | Xeon 6975P-C, EPYC 7763, EPYC 9V45 |
+| Laravel | 13.44.1 | PHP | 0.01 | 0.00 | 0.02 | 0.18 | 0.29 | 0.01 | 700 (114,407) | 37.4 | 85.8 | EPYC 7763, EPYC 9V74, EPYC 7763 |
+| NestJS | 12.6.2 | TypeScript | 0.34 | 0.29 | 0.71 | 0.60 | 0.68 | 0.41 | 55,261 (163,010) | 193.8 | 257.0 | EPYC 9V45, EPYC 7763, EPYC 9V74 |
+| Phoenix | 1.8.17 | Elixir | 0.16 | 0.13 | 0.71 | 1.22 | 1.30 | 0.40 | 25,620 (162,906) | 135.2 | 155.4 | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V74 |
+| Ruby on Rails | 8.1.4.1 | Ruby | 0.01 | 0.01 | 0.11 | 0.70 | 0.73 | 0.07 | 2,400 (164,483) | 106.7 | 456.3 | EPYC 9V74, EPYC 9V74, EPYC 9V74 |
+| Spring Boot | 4.2.0 | Java | 0.29 | 0.16 | 0.50 | 1.30 | 1.57 | 0.16 | 47,894 (165,156) | 361.2 | 488.0 | EPYC 9V74, EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz |
+| FastAPI | 0.165.0 | Python | 0.10 | 0.08 | 0.11 | 0.24 | 0.25 | 0.08 | 20,655 (199,676) | 172.4 | 193.5 | EPYC 9V45, EPYC 9V45, EPYC 7763 |
+| Fastify | 5.12.8 | JavaScript | 0.44 | 0.32 | 0.73 | 0.67 | 0.76 | 0.63 | 73,008 (165,796) | 101.8 | 172.0 | Xeon 6975P-C, EPYC 9V74, EPYC 9V74 |
+| Gin | 1.12.0 | Go | 0.47 | 0.45 | 1.28 | 1.33 | 1.36 | 0.54 | 77,007 (162,910) | 3.8 | 26.2 | EPYC 9V74, EPYC 9V74, EPYC 9V45 |
+| Axum (test_before_acquire off) – diagnostic, unranked | 0.8.9 | Rust | 1.00 | 1.01 | 1.15 | 1.17 | 1.18 | 1.23 | 113,835 (112,730) | 1.2 | 17.0 | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 7763 |
+| Axum (A/A control) – A/A control, unranked | 0.8.9 | Rust | 1.00 | 1.02 | 1.01 | 1.00 | 1.01 | 1.00 | 165,071 (161,171) | 1.2 | 15.5 | EPYC 9V74, EPYC 7763, EPYC 9V45 |
 
 Ratios are requests/s divided by Axum's on the same runners (higher is better); the scores in the rankings use capacity ratios instead (see below). "/json req/s (Axum)" is the absolute number, with Axum's on the same runners in brackets: compare absolute numbers only within a row. Peak RAM is the Memory category's high-water mark, measured before the logins of the application endpoints (the next table has the RAM after them). "n/i": not implemented yet. /queries and /updates use queries=20. Runner CPUs: the CPU model of each job (runner) the row was measured on.
 
 | Implementation | GET /world/{id} vs Axum | GET /worlds vs Axum | PUT /world/{id} vs Axum | POST /form vs Axum | GET /me vs Axum | CSRF | Session store | Peak RAM after the 125 logins (MiB) | Hot rows p99 (ms) | Hot rows errors |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| Axum – baseline | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | token (library) | postgresql (library) | 928 | 11.00 | 0 |
-| Actix Web | 0.97 | 0.97 | 0.99 | 1.37 | 1.81 | token (library) | cookie-encrypted (documented) | 696 (928) | 10.55 | 0 |
-| Loco | 0.98 | 0.99 | 0.59 | 0.64 | 1.77 | token (library) | cookie-signed (built-in) | 1,046 (929) | 18.51 | 0 |
-| Rullst (as generated) | 1.10 | 0.82 | 0.56 | 0.69 | 1.14 | token (built-in) | postgresql (generator) | 470 (927) | 27.95 | 0 |
-| Topcoat | 1.38 | 1.27 | 0.85 | 1.19 | 1.39 | fetch-metadata (built-in) | postgresql (built-in) | 1,040 (927) | 13.04 | 0 |
-| ASP.NET Core | 0.32 | 0.39 | 0.26 | 0.22 | 0.46 | token (built-in) | cookie-encrypted (built-in) | 158 (928) | 35.66 | 0 |
-| Django | 0.14 | 0.12 | 0.12 | 0.04 | 0.16 | token (built-in) | postgresql (built-in) | 123 (927) | 140.77 | 0 |
-| Laravel | 0.02 | 0.02 | 0.02 | 0.01 | 0.03 | token (built-in) | cookie-encrypted (built-in) | 90 (928) | 607.50 | 0 |
-| NestJS | 0.68 | 0.61 | 0.26 | 0.15 | 0.44 | fetch-metadata (built-in) | postgresql (documented) | 303 (927) | 60.58 | 0 |
-| Phoenix | 0.77 | 0.74 | 0.56 | 0.18 | 0.94 | token (built-in) | postgresql (generator) | 161 (927) | 18.08 | 0 |
-| Ruby on Rails | 0.11 | 0.12 | 0.11 | 0.02 | 0.15 | token (built-in) | postgresql (generator) | 385 (928) | 190.68 | 0 |
-| Spring Boot | 0.61 | 0.65 | 0.59 | 0.08 | 1.14 | token (built-in) | memory (built-in) | 472 (928) | 95.10 | 0 |
-| FastAPI | 0.11 | 0.10 | 0.09 | 0.05 | 0.17 | token (documented) | cookie-signed (documented) | 420 (928) | 189.86 | 0 |
-| Fastify | 0.78 | 0.72 | 0.76 | 0.38 | 1.39 | token (library) | cookie-encrypted (library) | 184 (931) | 10.49 | 0 |
-| Gin | 1.26 | 1.09 | 0.64 | 0.57 | 1.70 | fetch-metadata (stdlib) | cookie-signed (library) | 21 (929) | 46.51 | 0 |
-| Axum (test_before_acquire off) – diagnostic, unranked | 1.15 | 1.12 | 1.13 | 1.01 | 1.16 | token (library) | postgresql (library) | 929 (928) | 13.97 | 0 |
-| Axum (A/A control) – A/A control, unranked | 1.00 | 0.98 | 0.99 | 1.01 | 1.00 | token (library) | postgresql (library) | 1,041 (928) | 10.65 | 0 |
+| Axum – baseline | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | token (library) | postgresql (library) | 928 | 10.86 | 0 |
+| Actix Web | 0.97 | 0.97 | 0.98 | 1.39 | 1.82 | token (library) | cookie-encrypted (documented) | 696 (1,041) | 11.26 | 0 |
+| Cot | 0.97 | 0.97 | 0.60 | 0.21 | 0.69 | token (library) | postgresql (built-in) | 930 (928) | 40.20 | 0 |
+| Laravel for Rust | 1.31 | 0.92 | 0.82 | 0.12 | 0.79 | token (built-in) | postgresql (built-in) | 42 (928) | 18.64 | 0 |
+| Loco | 0.98 | 0.99 | 0.59 | 0.63 | 1.82 | token (library) | cookie-signed (built-in) | 1,043 (927) | 26.61 | 0 |
+| Rullst (as generated) | 1.10 | 0.83 | 0.56 | 0.66 | 1.14 | token (built-in) | postgresql (generator) | 472 (928) | 19.47 | 0 |
+| Topcoat | 1.34 | 1.28 | 0.84 | 1.23 | 1.40 | fetch-metadata (built-in) | postgresql (built-in) | 1,039 (927) | 18.29 | 0 |
+| ASP.NET Core | 0.41 | 0.48 | 0.32 | 0.23 | 0.57 | token (built-in) | cookie-encrypted (built-in) | 156 (932) | 35.85 | 0 |
+| Django | 0.12 | 0.11 | 0.10 | 0.03 | 0.14 | token (built-in) | postgresql (built-in) | 122 (930) | 132.04 | 0 |
+| Laravel | 0.02 | 0.02 | 0.02 | 0.01 | 0.03 | token (built-in) | cookie-encrypted (built-in) | 92 (928) | 583.60 | 0 |
+| NestJS | 0.70 | 0.60 | 0.26 | 0.19 | 0.47 | fetch-metadata (built-in) | postgresql (documented) | 307 (927) | 64.60 | 0 |
+| Phoenix | 0.73 | 0.72 | 0.54 | 0.14 | 0.90 | token (built-in) | postgresql (generator) | 158 (928) | 20.36 | 0 |
+| Ruby on Rails | 0.11 | 0.12 | 0.11 | 0.02 | 0.15 | token (built-in) | postgresql (generator) | 414 (928) | 192.78 | 0 |
+| Spring Boot | 0.45 | 0.51 | 0.58 | 0.06 | 0.91 | token (built-in) | memory (built-in) | 498 (928) | 92.54 | 0 |
+| FastAPI | 0.11 | 0.10 | 0.08 | 0.05 | 0.17 | token (documented) | cookie-signed (documented) | 441 (928) | 153.15 | 0 |
+| Fastify | 0.73 | 0.69 | 0.75 | 0.28 | 1.34 | token (library) | cookie-encrypted (library) | 180 (929) | 15.88 | 0 |
+| Gin | 1.26 | 1.10 | 0.63 | 0.54 | 1.68 | fetch-metadata (stdlib) | cookie-signed (library) | 21 (929) | 45.84 | 0 |
+| Axum (test_before_acquire off) – diagnostic, unranked | 1.13 | 1.10 | 1.12 | 0.99 | 1.15 | token (library) | postgresql (library) | 931 (927) | 14.29 | 0 |
+| Axum (A/A control) – A/A control, unranked | 1.01 | 1.02 | 1.01 | 1.01 | 1.01 | token (library) | postgresql (library) | 927 (932) | 10.43 | 0 |
 
 Application endpoints (phase 2). CSRF is the design of the form protection (`token`: a secret the form echoes; `fetch-metadata`: `Sec-Fetch-Site`/`Origin` checks) and the session store is each framework's default for a signed-in user, with where the mechanism comes from (built-in, generator, stdlib, documented, library): /form and /me compare those defaults, not one common mechanism. A cookie store reads no database row for /me; a PostgreSQL store (Axum's tower-sessions store included) reads one, which shows in the PostgreSQL CPU per request. Peak RAM after the logins: the server's highest RAM while answering the application endpoints and the hot-rows run, after each round signed its users in (a memory-hard password hash can leave hundreds of MiB in the allocator), with Axum's on the same runners in brackets; the Memory score is measured before the logins and does not include it. Hot rows: PUT /world/{id} on ids 1-10 only, so requests wait for each other's row locks; reported, not ranked.
 
@@ -171,29 +175,31 @@ Application endpoints (phase 2). CSRF is the design of the form protection (`tok
 
 Every score is a ratio to Axum (1.00), higher is better. In the throughput categories each run counts with its requests/s ratio when neither server was client-bound, and otherwise with its CPU-cost ratio ("*"): the ratio of requests per CPU-second of the server and PostgreSQL together, so a framework is charged for the PostgreSQL work its queries cause. When both sides were client-bound their requests/s were about equal, and the score compares CPU cost per request, not throughput. A run limited by the load generator while a server used less than 75% of its vCPUs is not comparable. A run with more than 1% errors has no score ("errors"). "≈": within the tie margin of Axum's 1.00 (the largest of the A/A margin, the score's own spread and the pooled floor), so not distinguishable from Axum. A range such as "5–7": scores that cannot be told apart, sharing the positions 5 to 7 in no particular order. Axum, diagnostics and the A/A control have no position. "incomplete": a result is missing or left out.
 
-Tie margins: each implementation has one score per job (runner) in each category; its between-job spread is the half-range of their logarithms. Two scores tie when their gap is at most the largest of (a) the A/A margin (the largest deviation from 1.00 of the A/A control, an identical copy of Axum, per job and pooled), (b) the root of the sum of squares of their two spreads and (c) the pooled floor (the median spread of the ranked implementations measured on at least two jobs). An implementation whose jobs all ran on one CPU model counts with at least the floor as its spread, one measured on a single job with the floor. A run in which most round pairs had one side PostgreSQL-bound and the other not compares CPU cost at two different loads: each such run adds the change in CPU cost with the load that the [CPU split](README.md#cpu-split) experiment measured for its endpoint (7% for a single-query read, 2% for /fortunes, a third for /queries and the writes), divided by the category's number of runs, to that implementation's spread. Scores are sorted and each is compared with its neighbour above: a new group starts only where that gap is larger than their margin, so a group is a chain of neighbours within their margins (its two ends can be further apart than one margin) and its members share the range of positions it occupies, for example "5–7". "±" after a score: the margin of its comparison with the score above it (the first position has none). A/A margin and pooled floor per category: Hello world: A/A ±0.6%, floor ±8.4% (14 implementations); Database: A/A ±0.7%, floor ±5.2% (14 implementations); Application: A/A ±0.8%, floor ±4.3% (14 implementations); Memory (high-water mark): A/A ±0.0%, floor ±0.4% (14 implementations); Startup: A/A ±0.0%, floor ±0.0% (14 implementations).
+Tie margins: each implementation has one score per job (runner) in each category; its between-job spread is the half-range of their logarithms. Two scores tie when their gap is at most the largest of (a) the A/A margin (the largest deviation from 1.00 of the A/A control, an identical copy of Axum, per job and pooled), (b) the root of the sum of squares of their two spreads and (c) the pooled floor (the median spread of the ranked implementations measured on at least two jobs). An implementation whose jobs all ran on one CPU model counts with at least the floor as its spread, one measured on a single job with the floor. A run in which most round pairs had one side PostgreSQL-bound and the other not compares CPU cost at two different loads: each such run adds the change in CPU cost with the load that the [CPU split](README.md#cpu-split) experiment measured for its endpoint (7% for a single-query read, 2% for /fortunes, a third for /queries and the writes), divided by the category's number of runs, to that implementation's spread. Scores are sorted and each is compared with its neighbour above: a new group starts only where that gap is larger than their margin, so a group is a chain of neighbours within their margins (its two ends can be further apart than one margin) and its members share the range of positions it occupies, for example "5–7". "±" after a score: the margin of its comparison with the score above it (the first position has none). A/A margin and pooled floor per category: Hello world: A/A ±2.0%, floor ±10.6% (16 implementations); Database: A/A ±2.0%, floor ±4.3% (16 implementations); Application: A/A ±4.8%, floor ±4.4% (16 implementations); Memory (high-water mark): A/A ±0.0%, floor ±0.1% (16 implementations); Startup: A/A ±0.0%, floor ±0.0% (16 implementations).
 
 | Implementation | Overall | Hello world | Database | Application | Memory (high-water mark) | Startup | Stability | Runner CPUs |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Axum (test_before_acquire off) – diagnostic, unranked | diagnostic: 1.09 | diagnostic: 0.99×* ≈ | diagnostic: 1.23×* | diagnostic: 1.15×* | diagnostic: 1.00× ≈ (15 MiB) | diagnostic: 1.00× ≈ (0.02 s) | pass | EPYC 9V45, EPYC 7763, EPYC 7763 |
-| Actix Web | 1: 1.07 | 1: 1.15×* | 3–7: 0.95×* ±5.4% | 1: 1.18×* | 1–5: 1.00× ≈ (12 MiB) | 1–13: 1.00× ≈ (0.02 s) | pass | EPYC 9V74, EPYC 9V74, EPYC 9V74 |
-| Axum – baseline | reference: 1.00 | reference: 1.00× | reference: 1.00× | reference: 1.00× | reference: 1.00× (17 MiB) | reference: 1.00× (0.02 s) | pass | EPYC 9V74 ×19, EPYC 7763 ×17, EPYC 9V45 ×6, Xeon 6975P-C ×5, Xeon PLATINUM 8573C ×3, Xeon Platinum 8370C CPU @ 2.80GHz ×1 |
-| Axum (A/A control) – A/A control, unranked | A/A: 1.00 | A/A: 1.00×* ≈ | A/A: 1.00×* ≈ | A/A: 1.00×* ≈ | A/A: 1.00× ≈ (17 MiB) | A/A: 1.00× ≈ (0.02 s) | pass | EPYC 9V74, EPYC 9V74, Xeon PLATINUM 8573C |
-| Topcoat | 2: 0.98 ±5.3% | 2: 0.77×* ±8.9% | 1–2: 1.15×* | 2: 1.05×* ±5.8% | 1–5: 1.00× ≈ (12 MiB) ±0.4% | 1–13: 1.00× ≈ (0.01 s) ±0.0% | pass | Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V74, Xeon 6975P-C |
-| Gin | 3: 0.84 ±4.4% | 3–7: 0.48×* ±8.4% | 1–2: 1.12×* ±7.6% | 3: 0.94×* ±4.3% | 1–5: 1.00× ≈ (26 MiB) ±0.4% | 1–13: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 9V74, EPYC 7763, EPYC 9V74 |
-| Rullst (as generated) | 4–6: 0.78 ±6.4% | 3–7: 0.51×* ±39.5% | 3–7: 0.94×* ±7.7% | 5–6: 0.78×* ±4.8% | 1–5: 1.00× ≈ (12 MiB) ±0.4% | 1–13: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 7763, EPYC 7763, EPYC 9V45 |
-| Loco | 4–6: 0.77 ±6.2% | 3–7: 0.49×* ±14.9% | 3–7: 0.84×* ±13.3% | 4: 0.83×* ±4.3% | 1–5: 1.00× ≈ (17 MiB) ±0.4% | 1–13: 1.00× ≈ (0.01 s) ±0.0% | pass | Xeon 6975P-C, EPYC 9V74, EPYC 7763 |
-| Fastify | 4–6: 0.68 ±14.1% | 3–7: 0.51×* ±35.7% | 3–7: 0.88×* ±14.4% | 5–6: 0.76×* ±12.8% | 10: 0.37× (171 MiB) ±2.8% | 1–13: 1.00× ≈ (0.54 s) ±0.0% | pass | EPYC 7763, EPYC 9V45, Xeon 6975P-C |
-| ASP.NET Core | 7–9: 0.49 ±14.8% | 3–7: 0.47× ±8.4% | 8–10: 0.52×* ±22.3% | 9–10: 0.34×* ±16.0% | 8: 0.50× (128 MiB) ±3.2% | 1–13: 1.00× ≈ (0.64 s) ±0.0% | pass | Xeon PLATINUM 8573C, Xeon PLATINUM 8573C, EPYC 7763 |
-| Phoenix | 7–9: 0.47 ±14.1% | 10: 0.16×* ±29.7% | 3–7: 0.87×* ±19.1% | 7: 0.56×* ±19.5% | 9: 0.41× (157 MiB) ±3.3% | 1–13: 0.93× ≈ (1.07 s) ±16.2% | pass | EPYC 9V74, EPYC 7763, EPYC 9V45 |
-| NestJS | 7–9: 0.40 ±19.7% | 8: 0.33×* ±27.8% | 8–10: 0.58×* ±21.8% | 9–10: 0.32×* ±20.1% | 12: 0.25× (256 MiB) ±2.2% | 1–13: 0.75× (1.34 s) ±26.8% | pass | EPYC 9V45, EPYC 9V74, EPYC 9V74 |
-| Spring Boot | 10: 0.32 ±14.6% | 9: 0.21×* ±31.9% | 8–10: 0.67×* ±5.2% | 8: 0.43×* ±15.7% | 14: 0.14× (458 MiB) ±9.5% | 14: 0.18× (5.43 s) ±20.9% | pass | EPYC 9V74, EPYC 7763, EPYC 9V74 |
-| FastAPI | 11–12: 0.17 ±6.3% | 11: 0.073×* ±28.9% | 11–13: 0.20×* ±27.5% | 11–13: 0.11×* ±16.4% | 11: 0.34× (191 MiB) ±2.6% | 1–13: 0.75× (1.34 s) ±23.1% | pass | EPYC 9V74, EPYC 9V45, EPYC 9V74 |
-| Django | 11–12: 0.16 ±6.4% | 12: 0.030×* ±15.0% | 11–13: 0.25×* ±32.0% | 11–13: 0.13×* ±17.2% | 7: 0.54× (119 MiB) ±0.6% | 1–13: 0.90× (1.11 s) ±16.2% | pass | EPYC 7763, EPYC 7763, EPYC 7763 |
-| Ruby on Rails | 13: 0.11 ±14.4% | 13: 0.013×* ±23.0% | 11–13: 0.30×* ±24.8% | 11–13: 0.10×* ±32.8% | 13: 0.15× (417 MiB) ±9.4% | 1–13: 0.72× (1.38 s) ±22.3% | pass | EPYC 7763, EPYC 9V74, Xeon 6975P-C |
-| Laravel | 14: 0.046 ±14.8% | 14: 0.006×* ±21.7% | 14: 0.055×* † ±20.9% | 14: 0.017×* ±31.6% | 6: 0.76× (84 MiB) ±0.4% | 1–13: 1.00× ≈ (0.45 s) ±0.0% | pass | EPYC 9V74, EPYC 9V74, EPYC 7763 |
+| Axum (test_before_acquire off) – diagnostic, unranked | diagnostic: 1.09 | diagnostic: 1.00×* ≈ | diagnostic: 1.23×* | diagnostic: 1.14×* | diagnostic: 1.00× ≈ (17 MiB) | diagnostic: 1.00× ≈ (0.02 s) | pass | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 7763 |
+| Actix Web | 1: 1.07 | 1: 1.17×* | 4–6: 0.95×* ±4.3% | 1: 1.18×* | 1–7: 1.00× ≈ (12 MiB) | 1–15: 1.00× ≈ (0.01 s) | pass | EPYC 9V74, EPYC 9V74, EPYC 7763 |
+| Axum (A/A control) – A/A control, unranked | A/A: 1.01 | A/A: 1.01×* ≈ | A/A: 1.01×* ≈ | A/A: 1.01×* ≈ | A/A: 1.00× ≈ (16 MiB) | A/A: 1.00× ≈ (0.01 s) | pass | EPYC 9V74, EPYC 7763, EPYC 9V45 |
+| Axum – baseline | reference: 1.00 | reference: 1.00× | reference: 1.00× | reference: 1.00× | reference: 1.00× (17 MiB) | reference: 1.00× (0.02 s) | pass | EPYC 7763 ×22, EPYC 9V74 ×19, EPYC 9V45 ×9, Xeon Platinum 8370C CPU @ 2.80GHz ×4, Xeon 6975P-C ×3 |
+| Topcoat | 2: 0.99 ±5.4% | 2: 0.79×* ±10.6% | 1–3: 1.16×* ±12.2% | 2: 1.05×* ±4.8% | 1–7: 1.00× ≈ (11 MiB) ±0.1% | 1–15: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 9V74, EPYC 7763, EPYC 7763 |
+| Gin | 3: 0.84 ±5.4% | 3–10: 0.49×* ±10.6% | 1–3: 1.12×* ±4.3% | 3: 0.93×* ±4.8% | 1–7: 1.00× ≈ (26 MiB) ±0.1% | 1–15: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 9V74, EPYC 9V74, EPYC 9V45 |
+| Rullst (as generated) | 4–6: 0.80 ±5.4% | 3–10: 0.55×* ±13.1% | 4–6: 0.95×* ±4.4% | 5: 0.78×* ±4.9% | 1–7: 1.00× ≈ (13 MiB) ±0.1% | 1–15: 1.00× ≈ (0.01 s) ±0.0% | pass | EPYC 7763, EPYC 9V45, EPYC 9V74 |
+| Loco | 4–6: 0.77 ±5.4% | 3–10: 0.50×* ±13.9% | 7–9: 0.85×* ±4.3% | 4: 0.84×* ±4.8% | 1–7: 1.00× ≈ (16 MiB) ±0.1% | 1–15: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 7763, EPYC 7763, EPYC 9V74 |
+| Laravel for Rust | 4–6: 0.74 ±10.5% | 3–10: 0.45×* ±27.1% | 1–3: 1.27×* | 7–9: 0.53×* ±9.9% | 1–7: 1.00× ≈ (37 MiB) ±0.1% | 1–15: 1.00× ≈ (0.02 s) ±0.0% | pass | EPYC 9V45, EPYC 7763, EPYC 7763 |
+| Cot | 7–8: 0.64 ±12.1% | 3–10: 0.36×* ±22.9% | 4–6: 0.93×* † ±5.3% | 7–9: 0.50×* ±15.3% | 1–7: 1.00× ≈ (17 MiB) ±0.1% | 1–15: 1.00× ≈ (0.02 s) ±0.0% | pass | Xeon 6975P-C, EPYC 7763, EPYC 7763 |
+| Fastify | 7–8: 0.61 ±7.7% | 3–10: 0.40×* ±28.8% | 7–9: 0.80×* ±11.9% | 6: 0.70×* ±6.3% | 12: 0.37× (172 MiB) ±2.8% | 1–15: 1.00× ≈ (0.55 s) ±6.8% | pass | Xeon 6975P-C, EPYC 9V74, EPYC 9V74 |
+| ASP.NET Core | 9: 0.52 ±10.5% | 3–10: 0.47×* ±10.6% | 10–12: 0.56×* ±27.6% | 10–12: 0.40×* ±17.2% | 10: 0.50× (128 MiB) ±2.1% | 1–15: 1.00× ≈ (0.63 s) ±0.0% | pass | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V45 |
+| Phoenix | 10–11: 0.44 ±10.2% | 12: 0.15×* ±15.7% | 7–9: 0.84×* ±11.1% | 7–9: 0.52×* ±16.7% | 11: 0.41× (155 MiB) ±3.5% | 1–15: 0.75× (1.34 s) ±11.7% | pass | EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz, EPYC 9V74 |
+| NestJS | 10–11: 0.41 ±16.3% | 3–10: 0.33×* ±42.1% | 10–12: 0.61×* ±26.5% | 10–12: 0.35×* ±17.1% | 14: 0.25× (257 MiB) ±2.6% | 1–15: 0.62× (1.61 s) ±36.0% | pass | EPYC 9V45, EPYC 7763, EPYC 9V74 |
+| Spring Boot | 12: 0.29 ±17.3% | 11: 0.19×* ±40.4% | 10–12: 0.68×* ±14.4% | 10–12: 0.37×* ±19.6% | 16: 0.13× (488 MiB) ±2.1% | 16: 0.15× (6.55 s) ±37.8% | warn (RAM still growing at the end of Tier 4 in 1/15 rounds) | EPYC 9V74, EPYC 7763, Xeon Platinum 8370C CPU @ 2.80GHz |
+| FastAPI | 13: 0.19 ±9.4% | 13: 0.094×* ±14.1% | 13–15: 0.21×* ±38.7% | 13–15: 0.11×* ±18.1% | 13: 0.33× (194 MiB) ±0.3% | 1–15: 0.93× ≈ (1.07 s) ±27.3% | pass | EPYC 9V45, EPYC 9V45, EPYC 7763 |
+| Django | 14: 0.15 ±19.2% | 14: 0.030×* ±28.8% | 13–15: 0.23×* ±39.0% | 13–15: 0.11×* ±39.8% | 9: 0.54× (119 MiB) ±0.5% | 1–15: 1.00× ≈ (0.78 s) ±6.8% | pass | Xeon 6975P-C, EPYC 7763, EPYC 9V45 |
+| Ruby on Rails | 15: 0.11 ±19.1% | 15: 0.014×* ±27.2% | 13–15: 0.31×* ±25.2% | 13–15: 0.10×* ±39.5% | 15: 0.14× (456 MiB) ±2.9% | 1–15: 0.91× (1.10 s) ±27.3% | pass | EPYC 9V74, EPYC 9V74, EPYC 9V74 |
+| Laravel | 16: 0.047 ±8.0% | 16: 0.005×* ±11.3% | 16: 0.057×* † ±20.7% | 16: 0.018×* ±16.3% | 8: 0.75× (86 MiB) ±0.5% | 1–15: 1.00× ≈ (0.45 s) ±0.0% | pass | EPYC 7763, EPYC 9V74, EPYC 7763 |
 
-† Database: Laravel: opens a new PostgreSQL connection for every request (PHP-FPM; Laravel's documentation does not recommend persistent PDO connections).
+† Database: Cot: Cot 0.8.0 DatabaseConfig only accepts url and exposes no pool-size setting, so SQLx uses its default maximum of 10 connections instead of DB_POOL_SIZE (16).; Laravel: opens a new PostgreSQL connection for every request (PHP-FPM; Laravel's documentation does not recommend persistent PDO connections).
 
 Overall: the geometric mean of the 5 category scores, with Hello world, Database and Application counted twice and Memory and Startup counted once (2:2:2:1:1), with the same tie margins and position ranges as the categories. The three throughput categories count twice because the Memory and Startup floors make most native implementations tie there. It is a summary for quick reading; the categories are the result, and other weightings change the order (the table below, equal weights included). Stability is not a score; an implementation that fails it has no overall position.
 
@@ -201,23 +207,25 @@ Positions under other weightings (Equal weights: Hello world ×1, Database ×1, 
 
 | Implementation | Equal weights | Throughput only | Database and Application | Without Hello world | Throughput ×2 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Axum (test_before_acquire off) – diagnostic, unranked | diagnostic: 1.07 | diagnostic: 1.12 | diagnostic: 1.19 | diagnostic: 1.09 | diagnostic: 1.09 |
-| Actix Web | 1: 1.05 | 1: 1.09 | 1–3: 1.06 | 1–3: 1.03 | 1: 1.07 |
+| Axum (test_before_acquire off) – diagnostic, unranked | diagnostic: 1.07 | diagnostic: 1.12 | diagnostic: 1.18 | diagnostic: 1.09 | diagnostic: 1.09 |
+| Actix Web | 1: 1.06 | 1: 1.10 | 2: 1.06 | 1–3: 1.03 | 1: 1.07 |
+| Axum (A/A control) – A/A control, unranked | A/A: 1.00 | A/A: 1.01 | A/A: 1.01 | A/A: 1.00 | A/A: 1.01 |
 | Axum – baseline | reference: 1.00 | reference: 1.00 | reference: 1.00 | reference: 1.00 | reference: 1.00 |
-| Axum (A/A control) – A/A control, unranked | A/A: 1.00 | A/A: 1.00 | A/A: 1.00 | A/A: 1.00 | A/A: 1.00 |
-| Topcoat | 2: 0.99 | 2: 0.98 | 1–3: 1.10 | 1–3: 1.05 | 2: 0.98 |
-| Gin | 3: 0.87 | 3: 0.80 | 1–3: 1.02 | 1–3: 1.01 | 3: 0.84 |
-| Rullst (as generated) | 4–5: 0.82 | 4–6: 0.72 | 4–7: 0.86 | 4–5: 0.93 | 4–6: 0.78 |
-| Loco | 4–5: 0.81 | 4–6: 0.70 | 4–7: 0.84 | 4–5: 0.91 | 4–6: 0.77 |
-| Fastify | 6: 0.66 | 4–6: 0.70 | 4–7: 0.81 | 6–7: 0.71 | 4–6: 0.68 |
-| ASP.NET Core | 7–8: 0.53 | 7–10: 0.43 | 9–10: 0.42 | 8: 0.54 | 7–9: 0.49 |
-| Phoenix | 7–8: 0.49 | 7–10: 0.42 | 4–7: 0.70 | 6–7: 0.66 | 7–9: 0.47 |
-| NestJS | 9: 0.41 | 7–10: 0.39 | 9–10: 0.43 | 9: 0.43 | 7–9: 0.40 |
-| Spring Boot | 10: 0.28 | 7–10: 0.40 | 8: 0.54 | 11: 0.29 | 10: 0.32 |
-| FastAPI | 11–12: 0.21 | 11: 0.12 | 11–13: 0.15 | 12: 0.27 | 11–12: 0.17 |
-| Django | 11–12: 0.22 | 12: 0.099 | 11–13: 0.18 | 10: 0.35 | 11–12: 0.16 |
-| Ruby on Rails | 13: 0.14 | 13: 0.075 | 11–13: 0.18 | 13: 0.24 | 13: 0.11 |
-| Laravel | 14: 0.083 | 14: 0.017 | 14: 0.030 | 14: 0.16 | 14: 0.046 |
+| Topcoat | 2: 0.99 | 2: 0.99 | 1: 1.11 | 1–3: 1.05 | 2: 0.99 |
+| Gin | 3: 0.87 | 3: 0.80 | 3: 1.02 | 1–3: 1.01 | 3: 0.84 |
+| Rullst (as generated) | 4–6: 0.83 | 4–7: 0.74 | 4–7: 0.86 | 4–6: 0.93 | 4–6: 0.80 |
+| Loco | 4–6: 0.81 | 4–7: 0.71 | 4–7: 0.84 | 4–6: 0.92 | 4–6: 0.77 |
+| Laravel for Rust | 4–6: 0.79 | 4–7: 0.67 | 4–7: 0.82 | 4–6: 0.91 | 4–6: 0.74 |
+| Cot | 7: 0.70 | 8: 0.55 | 8–9: 0.68 | 7: 0.82 | 7–8: 0.64 |
+| Fastify | 8: 0.61 | 4–7: 0.61 | 4–7: 0.75 | 8: 0.68 | 7–8: 0.61 |
+| ASP.NET Core | 9: 0.55 | 9–11: 0.47 | 10–12: 0.47 | 9–10: 0.58 | 9: 0.52 |
+| Phoenix | 10–11: 0.46 | 9–11: 0.40 | 8–9: 0.66 | 9–10: 0.61 | 10–11: 0.44 |
+| NestJS | 10–11: 0.40 | 9–11: 0.41 | 10–12: 0.46 | 11: 0.43 | 10–11: 0.41 |
+| Spring Boot | 12–14: 0.25 | 12: 0.36 | 10–12: 0.50 | 14–15: 0.27 | 12: 0.29 |
+| FastAPI | 12–14: 0.23 | 13: 0.13 | 13–15: 0.16 | 13: 0.29 | 13: 0.19 |
+| Django | 12–14: 0.21 | 14–15: 0.091 | 13–15: 0.16 | 12: 0.34 | 14: 0.15 |
+| Ruby on Rails | 15: 0.14 | 14–15: 0.076 | 13–15: 0.18 | 14–15: 0.25 | 15: 0.11 |
+| Laravel | 16: 0.084 | 16: 0.018 | 16: 0.032 | 16: 0.17 | 16: 0.047 |
 
 ### Diagnostics
 
@@ -227,15 +235,15 @@ Unranked rows kept out of the tables above, with what they measure:
 
 | Implementation | Version | Language | /json vs Axum | /html vs Axum | /db-single vs Axum | /queries vs Axum | /updates vs Axum | /fortunes vs Axum | /json req/s (Axum) | Idle RAM (MiB) | Peak RAM (MiB) | Runner CPUs |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| Rullst (minimal) – diagnostic, unranked | 13.0.0-rc.2 | Rust | 1.02 | 0.95 | 1.12 | 1.15 | 0.89 | 0.92 | 117,934 (114,166) | 1.4 | 15.1 | Xeon 6975P-C, EPYC 7763, EPYC 7763 |
+| Rullst (minimal) – diagnostic, unranked | 13.0.0 | Rust | 1.02 | 0.94 | 1.12 | 1.14 | 0.90 | 1.00 | 165,930 (163,455) | 1.4 | 15.0 | EPYC 9V74, EPYC 7763, EPYC 9V74 |
 
 | Implementation | GET /world/{id} vs Axum | GET /worlds vs Axum | PUT /world/{id} vs Axum | POST /form vs Axum | GET /me vs Axum | CSRF | Session store | Peak RAM after the 125 logins (MiB) | Hot rows p99 (ms) | Hot rows errors |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| Rullst (minimal) – diagnostic, unranked | 1.14 | 0.82 | 0.57 | 1.16 | 1.18 | token (built-in) | postgresql (generator) | 470 (931) | 26.86 | 0 |
+| Rullst (minimal) – diagnostic, unranked | 1.14 | 0.81 | 0.57 | 1.19 | 1.16 | token (built-in) | postgresql (generator) | 469 (932) | 19.42 | 0 |
 
 | Implementation | Hello world | Database | Application | Memory (high-water mark) | Startup | Runner CPUs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Rullst (minimal) – diagnostic, unranked | diagnostic: 1.00×* ≈ | diagnostic: 1.03×* ≈ | diagnostic: 0.93×* | diagnostic: 1.00× ≈ (15 MiB) | diagnostic: 1.00× ≈ (0.02 s) | Xeon 6975P-C, EPYC 7763, EPYC 7763 |
+| Rullst (minimal) – diagnostic, unranked | diagnostic: 1.00×* ≈ | diagnostic: 1.05×* | diagnostic: 0.95×* | diagnostic: 1.00× ≈ (15 MiB) | diagnostic: 1.00× ≈ (0.02 s) | EPYC 9V74, EPYC 7763, EPYC 9V74 |
 <!-- results:end -->
 
 ## What is measured

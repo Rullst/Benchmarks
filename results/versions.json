@@ -1,7 +1,7 @@
 {
   "schema": "rullst.benchmarks.versions.v1",
-  "latest": "13.0.0-rc.2",
-  "updated_at": "2026-12-02T07:25:14Z",
+  "latest": "13.0.0",
+  "updated_at": "2026-12-05T01:39:05Z",
   "versions": [
     {
       "version": "13.0.0-alpha.5",
@@ -407,6 +407,120 @@
             "hot_rows.latency_ms.p99": 11.003,
             "tier2.latency_ms.p99": 3.521,
             "tier3.idle_ram_mib": 1.1,
+            "tier3.load_ram_peak_mib": 17.2,
+            "tier4.error_rate": 0.0
+          },
+          "ratios": {}
+        }
+      }
+    },
+    {
+      "version": "13.0.0",
+      "measured_from": "2026-12-04T15:04:04Z",
+      "generated_at": "2026-12-05T01:39:05Z",
+      "run_url": "https://github.com/Rullst/Benchmarks/actions/runs/47360579693",
+      "file": "rullst/13.0.0.json",
+      "note": "",
+      "note_pt_br": "",
+      "implementations": {
+        "rullst": {
+          "status": "measured",
+          "metrics": {
+            "tier1.json.rps": 93433.6,
+            "tier1.db-single.rps": 20931.59,
+            "tier1.html.rps": 84475.57,
+            "tier1.text.rps": 94612.99,
+            "tier1.queries.rps": 1276.15,
+            "tier1.updates.rps": 445.9,
+            "tier1.fortunes.rps": 20823.24,
+            "tier1.world.rps": 19490.19,
+            "tier1.worlds.rps": 10878.56,
+            "tier1.world-update.rps": 7984.03,
+            "tier1.form.rps": 52308.22,
+            "tier1.me.rps": 10798.15,
+            "hot_rows.latency_ms.p99": 19.472,
+            "tier2.latency_ms.p99": 5.132,
+            "tier3.idle_ram_mib": 1.5,
+            "tier3.load_ram_peak_mib": 13.1,
+            "tier4.error_rate": 0.0
+          },
+          "ratios": {
+            "tier1.json.rps": 0.5681,
+            "tier1.db-single.rps": 1.1269,
+            "tier1.html.rps": 0.5219,
+            "tier1.text.rps": 0.5669,
+            "tier1.queries.rps": 1.1575,
+            "tier1.updates.rps": 0.9227,
+            "tier1.fortunes.rps": 0.7524,
+            "tier1.world.rps": 1.102,
+            "tier1.worlds.rps": 0.8303,
+            "tier1.world-update.rps": 0.5551,
+            "tier1.form.rps": 0.6568,
+            "tier1.me.rps": 1.1428,
+            "hot_rows.latency_ms.p99": 1.8635,
+            "tier2.latency_ms.p99": 1.4623,
+            "tier3.idle_ram_mib": 1.3636,
+            "tier3.load_ram_peak_mib": 0.7898
+          }
+        },
+        "rullst-minimal": {
+          "status": "measured",
+          "metrics": {
+            "tier1.json.rps": 165929.55,
+            "tier1.db-single.rps": 20568.92,
+            "tier1.html.rps": 151086.88,
+            "tier1.text.rps": 169487.81,
+            "tier1.queries.rps": 1250.99,
+            "tier1.updates.rps": 433.32,
+            "tier1.fortunes.rps": 27420.8,
+            "tier1.world.rps": 20002.23,
+            "tier1.worlds.rps": 11155.22,
+            "tier1.world-update.rps": 8066.43,
+            "tier1.form.rps": 100152.96,
+            "tier1.me.rps": 10893.92,
+            "hot_rows.latency_ms.p99": 19.423,
+            "tier2.latency_ms.p99": 3.4,
+            "tier3.idle_ram_mib": 1.4,
+            "tier3.load_ram_peak_mib": 15.0,
+            "tier4.error_rate": 0.0
+          },
+          "ratios": {
+            "tier1.json.rps": 1.0249,
+            "tier1.db-single.rps": 1.1221,
+            "tier1.html.rps": 0.9429,
+            "tier1.text.rps": 1.0188,
+            "tier1.queries.rps": 1.1359,
+            "tier1.updates.rps": 0.8979,
+            "tier1.fortunes.rps": 0.9988,
+            "tier1.world.rps": 1.1369,
+            "tier1.worlds.rps": 0.8103,
+            "tier1.world-update.rps": 0.5689,
+            "tier1.form.rps": 1.1911,
+            "tier1.me.rps": 1.1618,
+            "hot_rows.latency_ms.p99": 1.7724,
+            "tier2.latency_ms.p99": 0.9823,
+            "tier3.idle_ram_mib": 1.1429,
+            "tier3.load_ram_peak_mib": 0.8941
+          }
+        },
+        "axum": {
+          "status": "measured",
+          "metrics": {
+            "tier1.json.rps": 162654.93,
+            "tier1.db-single.rps": 18301.62,
+            "tier1.html.rps": 159955.01,
+            "tier1.text.rps": 166647.4,
+            "tier1.queries.rps": 1101.69,
+            "tier1.updates.rps": 470.8,
+            "tier1.fortunes.rps": 27471.07,
+            "tier1.world.rps": 17542.76,
+            "tier1.worlds.rps": 13135.58,
+            "tier1.world-update.rps": 14057.49,
+            "tier1.form.rps": 84206.66,
+            "tier1.me.rps": 9356.95,
+            "hot_rows.latency_ms.p99": 10.855,
+            "tier2.latency_ms.p99": 3.571,
+            "tier3.idle_ram_mib": 1.2,
             "tier3.load_ram_peak_mib": 17.2,
             "tier4.error_rate": 0.0
           },
