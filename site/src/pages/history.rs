@@ -260,8 +260,8 @@ fn version_delta(versions: &[VersionEntry], generators: &[String]) -> Option<Mar
         format!("Both runs used {curr_gen}.")
     } else {
         format!(
-            "These runs used different load generators ({prev_gen} vs {curr_gen}); ratios to Axum are measured "
-            "inside each run, while absolute numbers are not comparable."
+            "These runs used different load generators ({prev_gen} vs {curr_gen}); ratios to Axum are measured \
+             inside each run, while absolute numbers are not comparable."
         )
     };
     let heading = format!("Latest vs previous ({} → {})", prev.version, curr.version);
