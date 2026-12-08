@@ -276,8 +276,39 @@ fn shows_the_rankings_reading_and_diagnostics_apart() {
     }
     let history = page(&run.out, "history/");
     assert!(history.contains("bombardier 2.0.2") && history.contains("wrk 4.2.0"));
+    assert!(history.contains("id=\"latest-vs-previous\"") && history.contains("13.0.0-alpha.5 → 13.0.0-alpha.6"));
+    let diagnostics = page(&run.out, "diagnostics/");
+    assert!(!diagnostics.contains("id=\"statements\"") && !diagnostics.contains("id=\"build\""));
     let rullst = page(&run.out, "implementations/rullst/");
     assert!(rullst.contains("EPYC 9V74") && rullst.contains("13.0.0-alpha.6"));
+}
+
+#[test]
+fn renders_build_and_statement_diagnostics_when_present() {
+    let dir = mutate("diag-metrics", "latest.json", |v| {
+        let rows = v["results"].as_array_mut().unwrap();
+        let rullst = rows.iter_mut().find(|r| r["slug"] == "rullst").unwrap();
+        rullst["build"] = serde_json::json!({
+            "image_size_mib": 13.3,
+            "build_seconds": 139.0,
+            "build_seconds_stats": {"median": 139.0, "min": 127.4, "max": 171.8, "n": 3}
+        });
+        rullst["statements_per_request"] = serde_json::json!({
+            "db-single": 1.0,
+            "queries": 20.0,
+            "updates": 40.0,
+            "world-update": 2.0
+        });
+    });
+    let run = render(&dir, "diag-metrics", "2026-11-21", &["--require-results"]);
+    assert!(run.ok, "{}", run.stderr);
+    let diagnostics = page(&run.out, "diagnostics/");
+    check_shell("diagnostics/", &diagnostics);
+    check_tags("diagnostics/", &diagnostics);
+    check_links(&run.out, "diagnostics/", &diagnostics);
+    assert!(diagnostics.contains("id=\"statements\"") && diagnostics.contains("id=\"build\""));
+    assert!(diagnostics.contains("13.3") && diagnostics.contains("139.0") && diagnostics.contains("127.4–171.8"));
+    assert!(diagnostics.contains(">40</td>") && diagnostics.contains(">20</td>"));
 }
 
 #[test]

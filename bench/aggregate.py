@@ -729,7 +729,7 @@ def write_outputs(combined: dict, jobs: list[dict]) -> None:
     write_json(index_path, {"schema": VERSIONS_SCHEMA, "latest": version, "updated_at": combined["generated_at"],
                             "versions": entries})
 
-    (ROOT / "benchmarks_results.md").write_text(render_results(combined))
+    (ROOT / "benchmarks_results.md").write_text(render_results(combined, versions=entries))
     readme = ROOT / "README.md"
     text = replace_between_markers(readme.read_text(), render_readme_table(combined))
     readme.write_text(replace_between_markers(text, reading_markdown(combined), READING_START, READING_END))
