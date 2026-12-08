@@ -249,12 +249,99 @@ def statements_table(rows: list[dict]) -> str:
     ])
 
 
+VERSION_COMPARISON_METRICS = (
+    ("tier1.text.rps", "/text (req/s vs Axum)"),
+    ("tier1.json.rps", "/json (req/s vs Axum)"),
+    ("tier1.html.rps", "/html (req/s vs Axum)"),
+    ("tier1.db-single.rps", "/db-single (req/s vs Axum)"),
+    ("tier1.queries.rps", "/queries (req/s vs Axum)"),
+    ("tier1.updates.rps", "/updates (req/s vs Axum)"),
+    ("tier1.fortunes.rps", "/fortunes (req/s vs Axum)"),
+    ("tier1.world.rps", "GET /world/{id} (req/s vs Axum)"),
+    ("tier1.worlds.rps", "/worlds (req/s vs Axum)"),
+    ("tier1.world-update.rps", "PUT /world/{id} (req/s vs Axum)"),
+    ("tier1.form.rps", "POST /form (req/s vs Axum)"),
+    ("tier1.me.rps", "/me (req/s vs Axum)"),
+    ("hot_rows.latency_ms.p99", "Hot rows p99 (vs Axum)"),
+    ("tier2.latency_ms.p99", "Tier 2 p99 (vs Axum)"),
+    ("tier3.idle_ram_mib", "Idle RAM (vs Axum)"),
+    ("tier3.load_ram_peak_mib", "Peak RAM (vs Axum)"),
+)
+
+
+def _version_ratio(entry: dict, slug: str, key: str) -> float | None:
+    imp = (entry.get("implementations") or {}).get(slug)
+    if not imp or imp.get("status") not in MEASURED:
+        return None
+    return (imp.get("ratios") or {}).get(key)
+
+
+def _format_version_ratio(value: float | None) -> str:
+    if value is None:
+        return "–"
+    return f"{value:.2f}" if value >= 0.1 else f"{value:.3f}"
+
+
+def _format_version_delta(prev: float | None, curr: float | None) -> str:
+    if prev is None or curr is None or prev <= 0.0:
+        return "–"
+    pct = (curr - prev) / prev * 100.0
+    if abs(pct) < 0.05:
+        return "0.0%"
+    return f"{pct:+.1f}%"
+
+
+def version_comparison_table(versions_entries: list[dict] | None, current_version: str = "") -> str:
+    """Compare the current (or latest) measured Rullst version with the immediately preceding release."""
+    if not versions_entries or len(versions_entries) < 2:
+        return ""
+    curr_idx = len(versions_entries) - 1
+    if current_version:
+        for i, entry in enumerate(versions_entries):
+            if entry.get("version") == current_version:
+                curr_idx = i
+                break
+    if curr_idx < 1:
+        return ""
+    prev = versions_entries[curr_idx - 1]
+    curr = versions_entries[curr_idx]
+    lines = []
+    for key, label in VERSION_COMPARISON_METRICS:
+        r_prev = _version_ratio(prev, "rullst", key)
+        r_curr = _version_ratio(curr, "rullst", key)
+        m_prev = _version_ratio(prev, "rullst-minimal", key)
+        m_curr = _version_ratio(curr, "rullst-minimal", key)
+        if r_prev is None and r_curr is None and m_prev is None and m_curr is None:
+            continue
+        lines.append([
+            label,
+            _format_version_ratio(r_prev),
+            _format_version_ratio(r_curr),
+            _format_version_delta(r_prev, r_curr),
+            _format_version_ratio(m_prev),
+            _format_version_ratio(m_curr),
+            _format_version_delta(m_prev, m_curr),
+        ])
+    if not lines:
+        return ""
+    pv = prev.get("version", "previous")
+    cv = curr.get("version", "current")
+    header = ["Metric", f"Rullst {pv}", f"Rullst {cv}", "Rullst Δ", f"Minimal {pv}", f"Minimal {cv}", "Minimal Δ"]
+    return "\n".join([
+        f"## Rullst version comparison ({pv} → {cv})", "",
+        "Ratios to Axum measured inside each release's run (`1.00 = Axum`). Throughput: higher is better "
+        "(positive Δ means faster relative to Axum). Latency and RAM: lower is better "
+        "(negative Δ means lower latency or RAM relative to Axum).", "",
+        _table(header, lines), "",
+    ])
+
+
 TEXT_COLUMNS = {"Implementation", "Version", "Language", "Notes", "Status", "Reason", "Group", "Runtime",
                 "Server", "Workers", "Database layer", "Templates", "Overall", "Hello world", "Database",
                 "Application", "Memory (high-water mark)", "Startup", "Stability", "CSRF", "Session store",
                 "Validation", "Runner CPUs", "Position", "Result", "Limits", "Structure", "Check", "Weighting",
                 "Warm-up errors", "Category", "A/A scores", "Job scores", "Spread", "Position check",
-                "vs Axum margin"}
+                "vs Axum margin", "Metric"}
 # Tier 1 endpoints in the summary table, as ratios to Axum.
 SUMMARY_ENDPOINTS = ("json", "html", "db-single", "queries", "updates", "fortunes")
 DB_ENDPOINTS = ("db-single", "queries", "updates", "fortunes", "world", "worlds", "world-update", "me")
@@ -952,7 +1039,7 @@ def diagnostics_section(data: dict, level: str = "###") -> list[str]:
     return out
 
 
-def render_results(data: dict, review: bool = False) -> str:
+def render_results(data: dict, review: bool = False, versions: list[dict] | None = None) -> str:
     """benchmarks_results.md; review=True (the workflow summary) adds the gate and the unpublished overall."""
     rows = data["implementations"]
     headline = _headline(rows)
@@ -1099,6 +1186,10 @@ def render_results(data: dict, review: bool = False) -> str:
     st = statements_table(rows)
     if st:
         parts.append(st)
+
+    vc = version_comparison_table(versions, data.get("rullst_version", ""))
+    if vc:
+        parts.append(vc)
 
     parts += ["## Implementations", ""]
     lines = [[_label(r), GROUPS.get(r["group"], r["group"]), r["framework_version"], r["runtime"], r["server"],

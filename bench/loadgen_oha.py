@@ -50,6 +50,7 @@ def parse_output(stdout: str) -> dict:
         error_kinds={k[:120]: v for k, v in list(errors.items())[:10]},
         latency_ms={"mean": ms(summary.get("average")), "p50": ms(percentiles.get("p50")),
                     "p90": ms(percentiles.get("p90")), "p99": ms(percentiles.get("p99")),
+                    **({"p99_9": ms(percentiles.get("p99.9"))} if percentiles.get("p99.9") is not None else {}),
                     "max": ms(summary.get("slowest"))})
     metrics["aborted_at_deadline"] = errors.get(DEADLINE, 0)
     metrics["status_codes"] = {str(k): v for k, v in sorted(statuses.items())}
@@ -57,16 +58,20 @@ def parse_output(stdout: str) -> dict:
 
 
 def build_command(binary: Path, base: str, workload: Workload, workdir: Path, *, connections: int,
-                  duration_s: int, threads: int, timeout_s: int, client_cpus: list[int]) -> list[str]:
+                  duration_s: int, threads: int, timeout_s: int, client_cpus: list[int],
+                  rate_qps: int | None = None) -> list[str]:
     if workload.pairing == "joint":
         raise ValueError("oha cannot pair per-request headers with bodies; use one session")
     if workload.fresh_value:
         raise ValueError("oha cannot put a new value in every request body (workload.FRESH_SLOT); use wrk")
     if len(workload.methods()) != 1 or len(workload.header_sets()) != 1:
         raise ValueError("oha sends one method and one header set per run")
+    if rate_qps is not None and rate_qps <= 0:
+        raise ValueError("rate_qps must be positive")
     first = workload.requests[0]
+    rate_args = ["-q", str(rate_qps), "--latency-correction"] if rate_qps is not None else ["-r", "0"]
     cmd = ["taskset", "-c", format_cpu_list(client_cpus), str(binary), "--no-tui", "--output-format", "json",
-           "-z", f"{duration_s}s", "-c", str(connections), "-t", f"{timeout_s}s", "-r", "0",
+           "-z", f"{duration_s}s", "-c", str(connections), "-t", f"{timeout_s}s", *rate_args,
            "--worker-threads", str(threads), "-m", first.method]
     for name, value in first.headers:
         if name.lower() == "content-type":
@@ -97,7 +102,7 @@ def build_command(binary: Path, base: str, workload: Workload, workdir: Path, *,
 def run_load(binary: Path, url: str, *, connections: int, duration_s: int, config: dict,
              client_cpus: list[int], server=None, database=None, db_cpus: list[int] | None = None,
              workload: Workload | None = None, tool_config: dict | None = None,
-             workdir: Path | None = None) -> dict:
+             workdir: Path | None = None, rate_qps: int | None = None) -> dict:
     """loadgen.run_load with oha. Without a workload, `url` is fetched with GET.
 
     With a workload, `url` is the server's base URL and the workload supplies the paths.
@@ -111,13 +116,16 @@ def run_load(binary: Path, url: str, *, connections: int, duration_s: int, confi
     workdir.mkdir(parents=True, exist_ok=True)
     threads = max(1, len(client_cpus))
     cmd = build_command(binary, base, workload, workdir, connections=connections, duration_s=duration_s,
-                        threads=threads, timeout_s=tool_config["timeout_s"], client_cpus=client_cpus)
+                        threads=threads, timeout_s=tool_config["timeout_s"], client_cpus=client_cpus,
+                        rate_qps=rate_qps)
     metrics = measure(cmd, parse_output, tool="oha", connections=connections, duration_s=duration_s,
                       config=config, client_cpus=client_cpus,
                       saturation_threshold=tool_config["saturation_threshold"], server=server,
                       database=database, db_cpus=db_cpus)
     metrics["connections_open"] = connections
     metrics["load_generator"] = f"oha {tool_config['version']}"
+    if rate_qps is not None:
+        metrics["open_loop_qps"] = rate_qps
     metrics["workload"] = {"label": workload.label, "requests": len(workload.requests),
                            "mode": "static" if workload.static else "dynamic"}
     return metrics

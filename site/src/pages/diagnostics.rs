@@ -11,6 +11,18 @@ use crate::data::{CategoryKey, Row};
 use crate::format::{self, DASH};
 use crate::layout::{Page, Section, page_head, readme, rich, table_region};
 
+const STATEMENT_ENDPOINTS: [(&str, &str); 9] = [
+    ("db-single", "/db-single"),
+    ("queries", "/queries (20)"),
+    ("updates", "/updates (20)"),
+    ("fortunes", "/fortunes"),
+    ("world", "/world/{id}"),
+    ("worlds", "/worlds"),
+    ("world-update", "PUT /world/{id}"),
+    ("form", "POST /form"),
+    ("me", "/me"),
+];
+
 pub fn page(ctx: &Ctx) -> Page {
     let root = "../";
     let rows: Vec<&Row> =
@@ -49,6 +61,8 @@ pub fn page(ctx: &Ctx) -> Page {
         {rullst_gap(ctx)}
         {pool_note(ctx)}
         {control(ctx)}
+        {statements_section(ctx, root)}
+        {build_section(ctx, root)}
     };
     Page {
         path: "diagnostics/".to_string(),
@@ -231,4 +245,113 @@ fn control(ctx: &Ctx) -> Markup {
             <p class="table-note"><a href={readme("how-the-scores-are-computed")}>"How the scores are computed"</a></p>
         </section>
     }
+}
+
+fn format_stmt_count(value: Option<f64>) -> String {
+    let Some(v) = value else {
+        return DASH.to_string();
+    };
+    if (v - v.round()).abs() < 1e-6 { format::num(Some(v.round()), 0) } else { format::num(Some(v), 1) }
+}
+
+fn statements_section(ctx: &Ctx, root: &str) -> Option<Markup> {
+    let active: Vec<&Row> = ctx.measured().into_iter().filter(|r| !r.statements_per_request.is_empty()).collect();
+    if active.is_empty() {
+        return None;
+    }
+    let columns: Vec<(&str, &str)> = STATEMENT_ENDPOINTS
+        .iter()
+        .copied()
+        .filter(|(ep, _)| active.iter().any(|r| r.statements_per_request.contains_key(*ep)))
+        .collect();
+    if columns.is_empty() {
+        return None;
+    }
+    let headers: Markup =
+        columns.iter().map(|(_, label)| html! { <th scope="col" class="num">{*label}</th> }).collect();
+    let lines: Markup = active
+        .iter()
+        .map(|row| {
+            let href = format!("{root}implementations/{}/", row.slug);
+            let cells: Markup = columns
+                .iter()
+                .map(|(ep, _)| {
+                    let count = row.statements_per_request.get(*ep).copied().flatten();
+                    html! { <td class="num">{format_stmt_count(count)}</td> }
+                })
+                .collect();
+            html! {
+                <tr class={if ctx.is_rullst(&row.slug) { "is-rullst" } else { "" }}>
+                    <th scope="row"><a href={href}>{format::label(row)}</a></th>
+                    {cells}
+                </tr>
+            }
+        })
+        .collect();
+    let table = html! {
+        <table class="plain">
+            <caption>"Unranked count of SQL DML statements (SELECT, INSERT, UPDATE, DELETE) executed per request in "
+                "PostgreSQL pg_stat_statements during conformance checks (queries/updates use queries=20)."</caption>
+            <thead><tr><th scope="col">"Implementation"</th>{headers}</tr></thead>
+            <tbody>{lines}</tbody>
+        </table>
+    };
+    Some(html! {
+        <section class="section" aria-labelledby="statements">
+            <h2 id="statements">"Database statements per request"</h2>
+            {table_region("Database statements per request", table)}
+        </section>
+    })
+}
+
+fn build_section(ctx: &Ctx, root: &str) -> Option<Markup> {
+    let built: Vec<&Row> = ctx
+        .measured()
+        .into_iter()
+        .filter(|r| r.build.as_ref().is_some_and(|b| b.image_size_mib.is_some() || b.build_seconds.is_some()))
+        .collect();
+    if built.is_empty() {
+        return None;
+    }
+    let lines: Markup = built
+        .iter()
+        .map(|row| {
+            let href = format!("{root}implementations/{}/", row.slug);
+            let build = row.build.as_ref();
+            let image_size = format::num(build.and_then(|b| b.image_size_mib), 1);
+            let build_time = format::num(build.and_then(|b| b.build_seconds), 1);
+            let range = build
+                .and_then(|b| b.build_seconds_stats.as_ref())
+                .filter(|s| s.n.unwrap_or(0) > 1)
+                .map(|s| format!("{}–{}", format::num(s.min, 1), format::num(s.max, 1)))
+                .unwrap_or_else(|| DASH.to_string());
+            html! {
+                <tr class={if ctx.is_rullst(&row.slug) { "is-rullst" } else { "" }}>
+                    <th scope="row"><a href={href}>{format::label(row)}</a></th>
+                    <td class="num">{image_size}</td>
+                    <td class="num">{build_time}</td>
+                    <td class="num">{range}</td>
+                </tr>
+            }
+        })
+        .collect();
+    let table = html! {
+        <table class="plain">
+            <caption>"Unranked build diagnostics (docker image inspect image size and docker build duration). "
+                "Build duration depends on the hosted runner CPU model and build cache state."</caption>
+            <thead><tr>
+                <th scope="col">"Implementation"</th>
+                <th scope="col" class="num">"Image size (MiB)"</th>
+                <th scope="col" class="num">"Build time (s)"</th>
+                <th scope="col" class="num">"Build range (s)"</th>
+            </tr></thead>
+            <tbody>{lines}</tbody>
+        </table>
+    };
+    Some(html! {
+        <section class="section" aria-labelledby="build">
+            <h2 id="build">"Container image size and build time"</h2>
+            {table_region("Container image size and build time", table)}
+        </section>
+    })
 }

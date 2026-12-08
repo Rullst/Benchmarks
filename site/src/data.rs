@@ -183,7 +183,22 @@ pub struct Row {
     #[serde(default)]
     pub phase2: Option<Phase2>,
     #[serde(default)]
+    pub build: Option<BuildInfo>,
+    #[serde(default)]
+    pub statements_per_request: Map<Option<f64>>,
+    #[serde(default)]
     pub excluded: Vec<serde_json::Value>,
+}
+
+/// Container image size and build duration recorded during measurement (`bench/containers.py`).
+#[derive(Debug, Default, Deserialize)]
+pub struct BuildInfo {
+    #[serde(default)]
+    pub image_size_mib: Option<f64>,
+    #[serde(default)]
+    pub build_seconds: Option<f64>,
+    #[serde(default)]
+    pub build_seconds_stats: Option<Stat>,
 }
 
 #[derive(Debug, Deserialize)]

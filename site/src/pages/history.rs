@@ -16,6 +16,25 @@ const THROUGHPUT: [(&str, &str); 3] =
     [("tier1.json.rps", "/json req/s"), ("tier1.db-single.rps", "/db-single req/s"), ("tier1.html.rps", "/html req/s")];
 const COSTS: [(&str, &str); 2] = [("tier2.latency_ms.p99", "Tier 2 p99"), ("tier3.load_ram_peak_mib", "Peak RAM")];
 
+const DELTA_METRICS: [(&str, &str); 16] = [
+    ("tier1.text.rps", "/text (req/s vs Axum)"),
+    ("tier1.json.rps", "/json (req/s vs Axum)"),
+    ("tier1.html.rps", "/html (req/s vs Axum)"),
+    ("tier1.db-single.rps", "/db-single (req/s vs Axum)"),
+    ("tier1.queries.rps", "/queries (req/s vs Axum)"),
+    ("tier1.updates.rps", "/updates (req/s vs Axum)"),
+    ("tier1.fortunes.rps", "/fortunes (req/s vs Axum)"),
+    ("tier1.world.rps", "GET /world/{id} (req/s vs Axum)"),
+    ("tier1.worlds.rps", "/worlds (req/s vs Axum)"),
+    ("tier1.world-update.rps", "PUT /world/{id} (req/s vs Axum)"),
+    ("tier1.form.rps", "POST /form (req/s vs Axum)"),
+    ("tier1.me.rps", "/me (req/s vs Axum)"),
+    ("hot_rows.latency_ms.p99", "Hot rows p99 (vs Axum)"),
+    ("tier2.latency_ms.p99", "Tier 2 p99 (vs Axum)"),
+    ("tier3.idle_ram_mib", "Idle RAM (vs Axum)"),
+    ("tier3.load_ram_peak_mib", "Peak RAM (vs Axum)"),
+];
+
 /// What limits a comparison of two published runs, shown when both versions are in versions.json.
 /// It is the generator's text: the stored results are never edited.
 fn comparisons() -> [(&'static str, &'static str, Markup); 1] {
@@ -105,6 +124,7 @@ pub fn page(ctx: &Ctx) -> Page {
             <h2 id="versions">"Ratios to Axum per version"</h2>
             {table_region("Rullst across versions", table)}
         </section>
+        {version_delta(versions, generators)}
         @if any_comparison {
             <section class="section" aria-labelledby="comparing">
                 <h2 id="comparing">"Comparing two runs"</h2>
@@ -181,4 +201,91 @@ fn version_rows(root: &str, entry: &VersionEntry, generator: &str, scale: &Scale
         })
         .collect();
     html! { <tbody class="group">{lines}</tbody> }
+}
+
+fn version_ratio(entry: &VersionEntry, slug: &str, key: &str) -> Option<f64> {
+    let imp = entry.implementations.get(slug)?;
+    if !matches!(imp.status, RowStatus::Measured | RowStatus::Crashed) {
+        return None;
+    }
+    imp.ratios.get(key).copied().flatten()
+}
+
+fn format_delta(prev: Option<f64>, curr: Option<f64>) -> String {
+    match (prev, curr) {
+        (Some(p), Some(c)) if p > 0.0 => {
+            let pct = (c - p) / p * 100.0;
+            if pct.abs() < 0.05 { "0.0%".to_string() } else { format!("{pct:+.1}%") }
+        }
+        _ => DASH.to_string(),
+    }
+}
+
+fn version_delta(versions: &[VersionEntry], generators: &[String]) -> Option<Markup> {
+    if versions.len() < 2 {
+        return None;
+    }
+    let prev = &versions[versions.len() - 2];
+    let curr = &versions[versions.len() - 1];
+    let rows: Vec<Markup> = DELTA_METRICS
+        .iter()
+        .filter_map(|(key, label)| {
+            let r_prev = version_ratio(prev, "rullst", key);
+            let r_curr = version_ratio(curr, "rullst", key);
+            let m_prev = version_ratio(prev, "rullst-minimal", key);
+            let m_curr = version_ratio(curr, "rullst-minimal", key);
+            if r_prev.is_none() && r_curr.is_none() && m_prev.is_none() && m_curr.is_none() {
+                return None;
+            }
+            Some(html! {
+                <tr>
+                    <th scope="row">{*label}</th>
+                    <td class="num">{format::times_or_dash(r_prev)}</td>
+                    <td class="num">{format::times_or_dash(r_curr)}</td>
+                    <td class="num">{format_delta(r_prev, r_curr)}</td>
+                    <td class="num">{format::times_or_dash(m_prev)}</td>
+                    <td class="num">{format::times_or_dash(m_curr)}</td>
+                    <td class="num">{format_delta(m_prev, m_curr)}</td>
+                </tr>
+            })
+        })
+        .collect();
+    if rows.is_empty() {
+        return None;
+    }
+    let rows: Markup = rows.into_iter().collect();
+    let prev_gen = generators.get(versions.len() - 2).map(String::as_str).unwrap_or("unknown");
+    let curr_gen = generators.get(versions.len() - 1).map(String::as_str).unwrap_or("unknown");
+    let gen_note = if prev_gen == curr_gen {
+        format!("Both runs used {curr_gen}.")
+    } else {
+        format!(
+            "These runs used different load generators ({prev_gen} vs {curr_gen}); ratios to Axum are measured "
+            "inside each run, while absolute numbers are not comparable."
+        )
+    };
+    let heading = format!("Latest vs previous ({} → {})", prev.version, curr.version);
+    let table = html! {
+        <table class="plain">
+            <caption>"Ratios to Axum inside each release's run (1.00 = Axum). Throughput: higher is better "
+                "(positive Δ means faster relative to Axum). Latency and RAM: lower is better "
+                "(negative Δ means lower latency or RAM relative to Axum). "{gen_note}</caption>
+            <thead><tr>
+                <th scope="col">"Metric"</th>
+                <th scope="col" class="num">{format!("Rullst {}", prev.version)}</th>
+                <th scope="col" class="num">{format!("Rullst {}", curr.version)}</th>
+                <th scope="col" class="num">"Rullst Δ"</th>
+                <th scope="col" class="num">{format!("Minimal {}", prev.version)}</th>
+                <th scope="col" class="num">{format!("Minimal {}", curr.version)}</th>
+                <th scope="col" class="num">"Minimal Δ"</th>
+            </tr></thead>
+            <tbody>{rows}</tbody>
+        </table>
+    };
+    Some(html! {
+        <section class="section" aria-labelledby="latest-vs-previous">
+            <h2 id="latest-vs-previous">{heading}</h2>
+            {table_region("Latest vs previous Rullst release", table)}
+        </section>
+    })
 }
