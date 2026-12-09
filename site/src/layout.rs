@@ -57,7 +57,7 @@ pub fn readme(anchor: &str) -> String {
 pub fn document(page: &Page, css: &str) -> Markup {
     let root = root(&page.path);
     let css_href = format!("{root}{css}");
-    let icon = format!("{root}assets/favicon.svg");
+    let icon = format!("{root}assets/rullst-logo.png");
     let title = if page.path.is_empty() { page.title.clone() } else { format!("{} · Rullst Benchmarks", page.title) };
     let nav: Markup = NAV
         .iter()
@@ -81,7 +81,7 @@ pub fn document(page: &Page, css: &str) -> Markup {
                 <meta name="color-scheme" content="light dark" />
                 <title>{title}</title>
                 <meta name="description" content={page.description.as_str()} />
-                <link rel="icon" type="image/svg+xml" href={icon} />
+                <link rel="icon" type="image/png" href={icon} />
                 <link rel="stylesheet" href={css_href} />
             </head>
             <body>
@@ -104,6 +104,7 @@ pub fn document(page: &Page, css: &str) -> Markup {
 
 fn footer(page: &Page, root: &str) -> Markup {
     let data = |name: &str| format!("{root}data/{name}");
+    let logo = format!("{root}assets/rullst-logo.png");
     html! {
         <footer class="site-footer">
             <div class="shell footer-inner">
@@ -115,7 +116,9 @@ fn footer(page: &Page, root: &str) -> Markup {
                     </p>
                 }
                 <div class="made-with-badge">
-                    <span class="made-with-mark" aria-hidden="true">"R"<span>"."</span></span>
+                    <span class="made-with-mark" aria-hidden="true">
+                        <img class="made-with-logo" src={logo} alt="" width="28" height="28" />
+                    </span>
                     <p class="made-with">
                         "Made with "<a href={RULLST_SITE}>"Rullst"</a>" "<span class="version">{RULLST_VERSION}</span>
                         <span class="made-detail">": these pages are static files rendered in Rust by Rullst's "<code>"html!"</code>
