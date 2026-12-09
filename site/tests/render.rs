@@ -211,7 +211,11 @@ fn renders_every_page_from_the_fixture() {
         let slug = row["slug"].as_str().unwrap();
         assert!(all.iter().any(|(p, _)| *p == format!("implementations/{slug}/")), "no page for {slug}");
     }
-    assert!(run.out.join("assets/site.css").is_file() && run.out.join("assets/favicon.svg").is_file());
+    assert!(
+        run.out.join("assets/site.css").is_file()
+            && run.out.join("assets/favicon.svg").is_file()
+            && run.out.join("assets/rullst-logo.png").is_file()
+    );
     for (path, html) in &all {
         check_shell(path, html);
         check_tags(path, html);
@@ -336,7 +340,7 @@ fn escapes_text_from_the_results() {
     assert!(all.contains("&lt;script&gt;alert(&quot;structure_note&quot;)&lt;/script&gt;"));
     assert!(all.contains("&lt;img src=x onerror=alert(1)&gt; &amp; &quot;quotes&quot;"));
     assert!(all.contains("&lt;b&gt;not bold&lt;/b&gt;"));
-    assert!(!all.contains("<b>not bold</b>") && !all.contains("<img"));
+    assert!(!all.contains("<b>not bold</b>") && !all.contains("<img src=x"));
 }
 
 fn mutate(name: &str, file: &str, change: impl FnOnce(&mut Value)) -> PathBuf {

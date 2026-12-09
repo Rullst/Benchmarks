@@ -27,6 +27,7 @@ use layout::{Page, document};
 
 const CSS: &str = include_str!("../assets/site.css");
 const FAVICON: &str = include_str!("../assets/favicon.svg");
+const LOGO: &[u8] = include_bytes!("../assets/rullst-logo.png");
 const MAX_AGE_DAYS: i64 = 90;
 
 struct Args {
@@ -80,6 +81,10 @@ fn fnv(text: &str) -> String {
 }
 
 fn write(path: &Path, contents: &str) -> Result<(), String> {
+    write_bytes(path, contents.as_bytes())
+}
+
+fn write_bytes(path: &Path, contents: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
@@ -104,6 +109,7 @@ fn run(args: &Args) -> Result<(), String> {
     let css = format!("assets/site.css?v={}", fnv(CSS));
     write(&args.out.join("assets/site.css"), CSS)?;
     write(&args.out.join("assets/favicon.svg"), FAVICON)?;
+    write_bytes(&args.out.join("assets/rullst-logo.png"), LOGO)?;
     for page in &pages {
         write(&args.out.join(&page.path).join("index.html"), document(page, &css).as_str())?;
     }
