@@ -3,7 +3,7 @@
   "language": "TypeScript",
   "group": "full-stack",
   "framework": "nestjs",
-  "framework_version": "12.5.0",
+  "framework_version": "12.7.2",
   "version_package": "@nestjs/core",
   "runtime": "Node.js 26.13.1 LTS, NODE_ENV=production, compiled with nest build (tsc)",
   "server": "Nest NodeAdapter (@nestjs/platform-node, on node:http)",
