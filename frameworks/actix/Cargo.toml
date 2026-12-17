@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
-actix-web = "4.19"
+actix-web = "4.24"
 serde = { version = "1", features = ["derive"] }
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "postgres"] }
 askama = "0.16"
