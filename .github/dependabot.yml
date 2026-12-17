@@ -24,6 +24,12 @@ updates:
       interval: monthly
     allow:
       - dependency-type: direct
+    ignore:
+      # Loco's validating extractors take the `validator` version loco-rs
+      # depends on (0.20 for loco-rs 1.4); a newer one in frameworks/loco does
+      # not compile (#36). Only frameworks/loco depends on it directly here.
+      - dependency-name: validator
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       framework:
         patterns: ["*"]

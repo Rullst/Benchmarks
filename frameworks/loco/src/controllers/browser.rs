@@ -1,7 +1,9 @@
 //! Browser routes: `/form`, `/login` and `/me` (docs/v3-spec.md, sections 4-6).
 //!
-//! Loco has no CSRF protection of its own; it is built on Axum, so the forms
-//! use `axum_csrf` (the most-used maintained CSRF crate for Axum) as a layer on
+//! Loco had no CSRF protection of its own before 1.4.0 (its `forgery_protection`
+//! middleware, off by default, is not used here; README); it is built on Axum,
+//! so the forms use `axum_csrf` (the most-used maintained CSRF crate for Axum)
+//! as a layer on
 //! the `/form` and `/login` routes only: the token lives in an encrypted cookie
 //! and the form carries its HMAC (`authenticity_token`). The session is
 //! Loco's `auth_session` feature with its default store, a signed cookie
