@@ -14,7 +14,7 @@ publish = false
 argon2 = "0.6"
 rand = "0.10"
 serde = { version = "1", features = ["derive"] }
-toasty = { version = "=0.11.0", features = ["postgresql"] }
+toasty = { version = "=0.12.0", features = ["postgresql"] }
 tokio = { version = "1.51.1", features = ["macros", "rt-multi-thread"] }
 topcoat = { version = "=0.12.1", default-features = false, features = ["asset", "cookie", "discover", "router", "serve", "session", "view"] }
 
