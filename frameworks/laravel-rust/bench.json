@@ -3,12 +3,12 @@
   "language": "Rust",
   "group": "rust",
   "framework": "laravel-rust",
-  "framework_version": "0.2.0",
+  "framework_version": "0.4.0",
   "version_package": "laravel-rust",
   "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "Laravel for Rust (Axum/Hyper, APP_ENV=production)",
   "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
-  "database_layer": "Laravel ORM (#[model], find_or_fail, all, query builder, update!, db::transaction; SQLx 0.9 PostgreSQL pool, max_connections = DB_POOL_SIZE)",
+  "database_layer": "Laravel ORM (#[model], find_or_fail, all, query builder, update!, db::transaction; Laravel's own PostgreSQL driver over tokio-postgres 0.7, pool max_connections = DB_POOL_SIZE)",
   "template_engine": "MiniJinja 2 (built-in view engine)",
   "logging": "none (LOG_LEVEL=off)",
   "endpoints": [
@@ -30,7 +30,7 @@
     "validation": "#[laravel::input] + Valid<T> for /form and /login; strict serde_json + range check for PUT /world/{id}; explicit integer/range check for GET /worlds; Params<i32> for /world/{id}",
     "csrf": {
       "design": "token",
-      "mechanism": "PreventRequestForgery in the web group (Sec-Fetch-Site same-origin or encrypted XSRF-TOKEN / _token in session; 419 on mismatch)",
+      "mechanism": "PreventRequestForgery in the web group (Sec-Fetch-Site same-origin or encrypted XSRF-TOKEN / _token in session; 403 TokenMismatch on mismatch)",
       "source": "built-in"
     },
     "session": {
