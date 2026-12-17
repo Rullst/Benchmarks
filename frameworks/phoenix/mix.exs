@@ -38,9 +38,9 @@ defmodule Bench.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "1.8.17"},
+      {:phoenix, "1.8.19"},
       {:phoenix_ecto, "~> 4.5"},
-      {:ecto_sql, "3.14.0"},
+      {:ecto_sql, "3.15.0"},
       {:postgrex, "0.23.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_view, "1.2.15"},

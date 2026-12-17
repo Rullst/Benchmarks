@@ -11,10 +11,10 @@
 
   <ItemGroup>
     <!-- EF Core is referenced directly so that its latest 10.0 patch (the one
-         released with the .NET 10.0.15 runtime) is used instead of the lowest
+         released with the .NET 10.0.16 runtime) is used instead of the lowest
          version the Npgsql provider accepts. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <!-- POST /login checks users.password_bcrypt: ASP.NET Core Identity's
          PasswordHasher reads only its own PBKDF2 format. -->

@@ -8,7 +8,7 @@ and served by Gunicorn as in
 
 | | |
 | --- | --- |
-| Version | Django 6.1.3, Gunicorn 27.0.1, psycopg 3.3.9, bcrypt 5.0.0 on Python 3.15.2 (exact versions and hashes in `requirements.txt`) |
+| Version | Django 6.1.4, Gunicorn 27.0.1, psycopg 3.3.9, bcrypt 5.0.0 on Python 3.15.2 (exact versions and hashes in `requirements.txt`) |
 | Build | `pip install --require-hashes -r requirements.txt` into a virtual environment; psycopg's C extension is built against Debian's libpq |
 | Server | Gunicorn with the threaded worker (`gthread`), configured in `gunicorn.conf.py` |
 | Workers | `BENCH_WORKERS` (2) worker processes, 8 threads each |
@@ -77,6 +77,6 @@ Dockerfile's `lockfile` stage runs that command for the pull request check.
 | Prepared statements | none: with psycopg 3 Django defaults to client-side binding cursors (`server_side_binding` off) | [Databases: Server-side parameters binding](https://docs.djangoproject.com/en/6.1/ref/databases/) |
 | Driver | `psycopg[c]`, the local installation, "the preferred way to install Psycopg for a production site" | [psycopg installation](https://www.psycopg.org/psycopg3/docs/basic/install.html) |
 | Templates | cached template loader (on when `DEBUG = False`) | [checklist: TEMPLATES](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/) |
-| Python | **3.15.2** (FastAPI's folder uses 3.14.10): Django 6.1.3 supports 3.12-3.15, and Django recommends "the latest version of Python 3" | [FAQ: Installation](https://docs.djangoproject.com/en/6.1/faq/install/) |
+| Python | **3.15.2** (FastAPI's image uses it too): Django 6.1.4 supports 3.12-3.15, and Django recommends "the latest version of Python 3" | [FAQ: Installation](https://docs.djangoproject.com/en/6.1/faq/install/) |
 | JIT | none: the official `python` image is built without CPython's experimental JIT (PGO and LTO only) | [python image Dockerfile](https://github.com/docker-library/python/blob/master/3.15/slim-trixie/Dockerfile) |
 | Structure | Gunicorn alone (arbiter and 2 workers) in the 2 vCPUs. Gunicorn's deployment guide "strongly recommend[s] running Gunicorn behind a proxy server" (Nginx), mainly to buffer slow clients for the `sync` worker; no proxy runs in the container, as in Django's Gunicorn how-to | [Gunicorn: Deploying](https://gunicorn.org/deploy/) |

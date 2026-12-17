@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Version | fastify 5.12.8, `@fastify/formbody` 9.0, `@fastify/cookie` 11.1, `@fastify/csrf-protection` 8.0, `@fastify/secure-session` 8.4, `bcryptjs` 3.0 (exact versions in `package-lock.json`) |
+| Version | fastify 5.12.10, `@fastify/formbody` 9.0, `@fastify/cookie` 11.1, `@fastify/csrf-protection` 8.0, `@fastify/secure-session` 8.4, `bcryptjs` 3.0 (exact versions in `package-lock.json`) |
 | Build | `npm ci --omit=dev` on Node.js 26.13.1, the active LTS release, with `NODE_ENV=production` |
 | Server | Fastify on `node:http`, listening on `0.0.0.0`; the primary process forks `BENCH_WORKERS` workers (2) with `node:cluster`, which share the port (round-robin, Node.js's default on Linux) |
 | Database | `@fastify/postgres` 6.1 (node-postgres 8.23 `Pool`), parameterized SQL (`fastify.pg.query`); `max` is `DB_POOL_SIZE / BENCH_WORKERS` (8) per process |
