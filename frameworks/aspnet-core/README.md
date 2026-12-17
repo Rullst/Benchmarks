@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| Version | ASP.NET Core 10.0.15 (.NET 10 LTS), Entity Framework Core 10.0.15, Npgsql and its EF Core provider 10.0.3, BCrypt.Net-Next 4.2.1 (exact versions in `packages.lock.json`) |
-| Build | `dotnet restore --locked-mode` and `dotnet publish --configuration Release` (framework-dependent) with the .NET SDK 10.0.404 |
+| Version | ASP.NET Core 10.0.16 (.NET 10 LTS), Entity Framework Core 10.0.16, Npgsql and its EF Core provider 10.0.4, BCrypt.Net-Next 4.2.1 (exact versions in `packages.lock.json`) |
+| Build | `dotnet restore --locked-mode` and `dotnet publish --configuration Release` (framework-dependent) with the .NET SDK 10.0.405 |
 | Server | Kestrel on `0.0.0.0:$PORT` (`app.Run(url)`); the pipeline has routing, the authentication and authorization middleware (see below) and the endpoints |
 | Workers | the .NET thread pool, sized by the runtime for the 2 vCPUs; Server GC (the Web SDK's default, with DATAS since .NET 9), heap limit at the runtime's default of 75% of the container's memory |
 | Endpoints | Minimal APIs for `/text`, `/json`, `/db-single`, `/queries`, `/updates`, `/world/{id:int}` (GET and PUT), `/worlds` and `/me`; Razor Pages for `/html`, `/fortunes`, `/form` and `/login` (`Pages/`) |
@@ -13,7 +13,7 @@
 | Sessions | cookie authentication (`AddCookie`, `SignInAsync`): the authentication ticket in a cookie encrypted with Data Protection |
 | Templates | Razor Pages, compiled into the assembly at build time |
 | Logging | the template's levels (`Default` Information, `Microsoft.AspNetCore` Warning) plus `Microsoft.EntityFrameworkCore.Database.Command` at Warning, so nothing is logged per request; start-up messages at Information |
-| Image | `mcr.microsoft.com/dotnet/aspnet:10.0.15-noble`, running as the image's non-root `app` user |
+| Image | `mcr.microsoft.com/dotnet/aspnet:10.0.16-noble`, running as the image's non-root `app` user |
 
 The SDK is not installed where this folder was written, so the Dockerfile has
 a `lockfile` stage that runs `dotnet restore` and exports
@@ -25,7 +25,7 @@ Why:
 - .NET 10 is the current LTS release. .NET 11.0.0 came out in November 2026,
   but the Npgsql EF Core provider for it is still a release candidate
   (`11.0.0-rc.3`), so .NET 10 is the newest release with a stable PostgreSQL
-  provider. EF Core is referenced directly at 10.0.15, its patch for this
+  provider. EF Core is referenced directly at 10.0.16, its patch for this
   runtime, instead of the lowest version the provider accepts (10.0.4).
 - [APIs overview](https://learn.microsoft.com/aspnet/core/fundamentals/apis):
   "For new projects, we recommend using Minimal APIs".

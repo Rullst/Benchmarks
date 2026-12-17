@@ -2,18 +2,18 @@
 
 | | |
 | --- | --- |
-| Version | Spring Boot 4.1.2, which pins Spring Framework 7.0, Spring Data JPA, Hibernate 7.4, Tomcat 11.0, Thymeleaf 3.1, HikariCP 7.0 and the PostgreSQL JDBC driver 42.7 (the resolved jars are listed in `/bench/versions.txt` in the image) |
-| Build | `mvn package` with Maven 3.10.0 on Eclipse Temurin 25; the executable jar is extracted into layers with `java -Djarmode=tools -jar application.jar extract --layers` and started with `java -jar application.jar` |
+| Version | Spring Boot 4.2.1, which pins Spring Framework 7.1, Spring Data JPA, Hibernate 7.4, Tomcat 11.0, Thymeleaf 3.1, HikariCP 7.0 and the PostgreSQL JDBC driver 42.7 (the resolved jars are listed in `/bench/versions.txt` in the image) |
+| Build | `mvn package` with Maven 3.10.0 on Eclipse Temurin 26; the executable jar is extracted into layers with `java -Djarmode=tools -jar application.jar extract --layers` and started with `java -jar application.jar` |
 | Server | Spring MVC on embedded Tomcat, the default of `spring-boot-starter-webmvc`, with Tomcat's default request thread pool (up to 200 threads) |
-| JVM | Eclipse Temurin 25.0.5 JRE (Java 25 LTS) with no JVM flags: the JVM sizes itself from the container (2 vCPUs, 2 GiB), so it uses G1 and a maximum heap of 25% of the memory limit (512 MiB) |
+| JVM | Eclipse Temurin 26.0.2.1 JRE (Java 26) with no JVM flags: the JVM sizes itself from the container (2 vCPUs, 2 GiB), so it uses G1 and a maximum heap of 25% of the memory limit (512 MiB) |
 | Database | Spring Data JPA (Hibernate) entities `World`, `Fortune` and `Account` (`users`); HikariCP `maximum-pool-size` = `DB_POOL_SIZE` (16); `ddl-auto=none`; `open-in-view=false`; `Application.main` translates `DATABASE_URL` into the JDBC URL and credentials |
 | Templates | Thymeleaf (`src/main/resources/templates/`) with Spring Boot's defaults (template cache on) |
 | Validation | `spring-boot-starter-validation` (Hibernate Validator): constraints on `@RequestParam`s (Spring MVC's built-in method validation), `@Valid @RequestBody` and `@Valid @ModelAttribute` records; failures answer 400 |
 | CSRF, sessions | `spring-boot-starter-security`, one `SecurityFilterChain` with `securityMatcher("/form", "/login", "/me")`: Spring Security's default CSRF protection, form login (`loginPage("/login")`) and the `SecurityContext` in Tomcat's in-memory `HttpSession` |
 | Logging | Spring Boot's default: start-up messages at INFO, nothing per request (Tomcat's access log is off by default) |
-| Image | `eclipse-temurin:25.0.5_8-jre-noble` |
+| Image | `eclipse-temurin:26.0.2.1_1-jre-noble` |
 
-Lockfile: Maven has no lockfile. The `spring-boot-starter-parent` 4.1.2
+Lockfile: Maven has no lockfile. The `spring-boot-starter-parent` 4.2.1
 parent fixes the version of every dependency (its `spring-boot-dependencies`
 BOM) and of every plugin the build runs (compiler, resources, jar, surefire,
 `spring-boot-maven-plugin`), and the Maven version is fixed by the build
