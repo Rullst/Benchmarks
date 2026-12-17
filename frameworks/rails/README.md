@@ -8,7 +8,7 @@ endpoints are actions of one controller (`BenchController`); phase 2's are in
 
 | | |
 | --- | --- |
-| Version | Rails 8.1.4.1, Puma 8.1.0, Thruster 0.1.27, pg 1.7.0, Bootsnap 1.26.1 on Ruby 4.0.9 (exact versions in `Gemfile.lock`) |
+| Version | Rails 8.1.4.1, Puma 8.2.0, Thruster 0.1.28, pg 1.7.0, Bootsnap 1.26.2 on Ruby 4.0.9 (exact versions in `Gemfile.lock`) |
 | Build | the generated Dockerfile: `bundle install` with `BUNDLE_DEPLOYMENT=1` and `BUNDLE_WITHOUT=development`, Bootsnap precompiled, `RAILS_ENV=production` (eager loading on), jemalloc through `LD_PRELOAD`; Rails turns YJIT on at boot (`config.yjit`, the default since Rails 7.2) |
 | Server | Thruster, the HTTP proxy the generated Dockerfile starts, on `$PORT`, in front of Puma on port 3000 |
 | Workers | Puma cluster mode with `WEB_CONCURRENCY` = `BENCH_WORKERS` (2) workers, the application preloaded (Puma's default in cluster mode), 3 threads per worker (the generated `RAILS_MAX_THREADS` default) |

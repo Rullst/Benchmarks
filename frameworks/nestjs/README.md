@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Version | NestJS 12.5.0 (`@nestjs/core`, `@nestjs/platform-node`), `@nestjs/typeorm` 12.0.3, TypeORM 1.1.3, `pg` 8.23.1, `hbs` 4.4.0, `class-validator` 0.15.1, `class-transformer` 0.5.1, `bcrypt` 6.0.0, `express-session` 1.19.0, `connect-pg-simple` 10.0.0 (exact versions in `package-lock.json`) |
+| Version | NestJS 12.7.2 (`@nestjs/core`, `@nestjs/platform-node`), `@nestjs/typeorm` 12.0.3, TypeORM 1.1.3, `pg` 8.23.1, `hbs` 4.4.0, `class-validator` 0.15.1, `class-transformer` 0.5.1, `bcrypt` 6.0.0, `express-session` 1.19.0, `connect-pg-simple` 10.0.0 (exact versions in `package-lock.json`) |
 | Build | `npm ci`, `nest build` (tsc, TypeScript 6.0, ES modules as `nest new` generates them), then `npm prune --omit=dev`; started with `node dist/main.js` and `NODE_ENV=production` |
 | Runtime | Node.js 26.13.1, the active LTS release |
 | Server | Nest's `NodeAdapter` (`@nestjs/platform-node`, on `node:http`) |

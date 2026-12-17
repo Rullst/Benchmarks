@@ -3,9 +3,9 @@
   "language": "Rust",
   "group": "rust",
   "framework": "loco-rs",
-  "framework_version": "1.3.1",
+  "framework_version": "1.4.0",
   "version_package": "loco-rs",
-  "runtime": "Rust 1.99.1 (release build, thin LTO)",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "loco start (Axum/Hyper), LOCO_ENV=production",
   "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
   "database_layer": "SeaORM 2.0 (find_by_id, ActiveModel::update, Entity::find().all), pool max_connections = DB_POOL_SIZE",
@@ -43,5 +43,5 @@
     "SESSION_SECRET": "benchmark-only-session-secret-not-for-production-use-0123456789abcdef"
   },
   "startup_timeout_s": 120,
-  "notes": "Structure, features and production.yaml as loco new generates them for a PostgreSQL app with server-side views."
+  "notes": "Structure, features and production.yaml as loco new generates them for a PostgreSQL app with server-side views, except the forgery_protection middleware that loco new turns on since 1.4.0: the forms keep axum_csrf (README)."
 }

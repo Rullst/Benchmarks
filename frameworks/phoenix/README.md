@@ -6,7 +6,7 @@ Dockerfile `mix phx.gen.release --docker` generates.
 
 | | |
 | --- | --- |
-| Version | Phoenix 1.8.16, Phoenix LiveView 1.2.13 (HEEx), Bandit 1.14.1, Ecto SQL 3.14.0, Postgrex 0.22.4 on Elixir 1.20.5 and Erlang/OTP 29.1.2 (exact versions in `mix.lock`) |
+| Version | Phoenix 1.8.19, Phoenix LiveView 1.2.15 (HEEx), Bandit 1.15.0, Ecto SQL 3.15.0, Postgrex 0.23.0 on Elixir 1.20.5 and Erlang/OTP 29.1.2 (exact versions in `mix.lock`) |
 | Build | the generated Dockerfile: `MIX_ENV=prod`, `mix deps.get --only prod`, `mix compile`, `mix release` |
 | Server | Bandit, Phoenix's default adapter, started by the release's generated `bin/server` (`PHX_SERVER=true`) on `$PORT` |
 | Workers | one BEAM node; the runtime starts one scheduler online per CPU the container may use (2) and Bandit serves each connection in its own process |

@@ -3,7 +3,7 @@
   "language": "JavaScript",
   "group": "reference",
   "framework": "fastify",
-  "framework_version": "5.12.8",
+  "framework_version": "5.12.10",
   "version_package": "fastify",
   "runtime": "Node.js 26.13.1 (active LTS), NODE_ENV=production",
   "server": "Fastify (node:http)",

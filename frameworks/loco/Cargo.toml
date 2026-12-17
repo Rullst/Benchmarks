@@ -3,7 +3,7 @@
 # the crates this app does not use (auth/mail models, uuid, ts-rs, i18n).
 # Phase 2 (docs/v3-spec.md) adds the `auth_session` feature (Loco's
 # cookie session and `CurrentUser`) and axum_csrf for the browser forms (Loco
-# has no CSRF protection; it is built on Axum). The empty migrator lives in
+# had no CSRF protection before 1.4.0; it is built on Axum). The empty migrator lives in
 # src/migrator.rs instead of a separate `migration` crate: the `world` table
 # is created by the harness.
 [workspace]
@@ -16,7 +16,7 @@ publish = false
 default-run = "loco_bench-cli"
 
 [dependencies]
-loco-rs = { version = "=1.3.1", default-features = false, features = ["auth", "cli", "with-db", "cache_inmem", "worker", "db-postgres", "compression", "generators", "mailer", "auth_session"] }
+loco-rs = { version = "=1.4.0", default-features = false, features = ["auth", "cli", "with-db", "cache_inmem", "worker", "db-postgres", "compression", "generators", "mailer", "auth_session"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
 tokio = { version = "1.45", default-features = false, features = ["rt-multi-thread"] }
