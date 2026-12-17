@@ -7,7 +7,7 @@ describes: Nginx with the documented server block in front of PHP-FPM, and
 
 | | |
 | --- | --- |
-| Version | laravel/framework 13.42.0 on PHP 8.5.12 (exact versions in `composer.lock`); Nginx from Debian trixie (version in the results) |
+| Version | laravel/framework 13.48.0 on PHP 8.6.0 (exact versions in `composer.lock`); Nginx from Debian trixie (version in the results) |
 | Build | `composer install --no-dev`, optimized autoloader; `php artisan optimize` (configuration, events, routes and views cached) when the container starts |
 | Server | Nginx with the server block from the deployment documentation (`docker/nginx-site.conf`), passing requests to PHP-FPM over a Unix socket; the production `php.ini` and OPcache with the PHP manual's recommended production settings (`docker/opcache.ini`) |
 | Workers | Nginx: `BENCH_WORKERS` (2) worker processes. PHP-FPM: `pm = static` with `pm.max_children` = `DB_POOL_SIZE` (16) processes |
@@ -18,7 +18,7 @@ describes: Nginx with the documented server block in front of PHP-FPM, and
 | Sessions | the session guard (`Auth::attempt`, `auth` middleware), as in Laravel's "Manually Authenticating Users": `POST /login` checks `users.password_bcrypt` with Laravel's bcrypt hasher, regenerates the session and redirects to `/me` (302); a wrong password is redirected back. `GET /me` reads the user id from the session and the user's row with Eloquent (`SELECT * FROM users WHERE id = ?`) on every request; without a session it answers 401 (JSON). The session is stored by the **cookie** driver (see below) |
 | Templates | Blade (`resources/views/`), compiled by `php artisan optimize` |
 | Logging | none: Nginx's and PHP-FPM's access logs are off; Laravel logs warnings and errors to stderr (`LOG_CHANNEL=stderr`, `LOG_LEVEL=warning`) |
-| Image | `php:8.5.12-fpm-trixie` (runtime), `php:8.5.12-cli-trixie` and `composer:2.11.2` (build) |
+| Image | `php:8.6.0-fpm-trixie` (runtime), `php:8.6.0-cli-trixie` and `composer:2.11.2` (build) |
 
 `/text`, `/json` and `/db-single` are in `routes/api.php` and use the `api`
 middleware group, which Laravel's routing documentation describes for
