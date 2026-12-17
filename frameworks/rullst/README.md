@@ -9,7 +9,7 @@ endpoints in place of the starter page. Compare it with
 | --- | --- |
 | Version | `rullst = "=13.0.0-alpha.6"` (exact pin and `Cargo.lock`); the `RULLST_VERSION` build argument measures another published release. Built from crates.io (13.0.0-alpha.6 was published on 2026-11-20 from tag `v13.0.0-alpha.6`, commit `58438b6`) |
 | Features | `orm`, `strict-postgres`, `studio`, as `cargo rullst new` generates them (Studio only starts in debug builds), and `auth-session-registry-postgres`, which `cargo rullst auth` adds |
-| Build | `cargo build --release --locked` with Rust 1.99.1 and the generated release profile (`lto = "thin"`, `codegen-units = 1`, `strip = "symbols"`) |
+| Build | `cargo build --release --locked` with Rust 1.100.0 and the generated release profile (`lto = "thin"`, `codegen-units = 1`, `strip = "symbols"`) |
 | Server | `Server::new(router()).run(port)` with `RULLST_ENV=production` and `HOST=0.0.0.0`, as in the generated Dockerfile; Tokio starts one worker per CPU the process may use (2) |
 | Middleware | the router as 13.0.0-alpha.6 generates it: the routes and `/health` and `/ready`, with no CSRF or header layer of its own, because `Server` applies its security baseline to every route in every environment (WAF, CSRF, secure cookies, secure headers), plus `Vary: HX-Request` and the access log (turned off here: see Logging). Global, as generated: every endpoint, including the earlier ones, runs it |
 | Database | `#[derive(Orm)]` models, `World::find(1)`; pool of `DB_POOL_SIZE` (16) connections via `Orm::init_with_options`. Each model has the save mode the CLI generates, a `#[sqlx(skip)] snapshot: RowSnapshot` field (13.0.0-alpha.6 requires a save mode): `save()` writes only the changed columns, and nothing when no column changed |

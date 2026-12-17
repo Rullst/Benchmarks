@@ -5,7 +5,7 @@
   "framework": "actix-web",
   "framework_version": "4.19.0",
   "version_package": "actix-web",
-  "runtime": "Rust 1.99.1 (release build, thin LTO)",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "actix-web HttpServer",
   "workers": "Default: one worker per available CPU (2)",
   "database_layer": "SQLx 0.9 (Actix Web has no ORM)",

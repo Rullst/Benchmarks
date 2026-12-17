@@ -5,7 +5,7 @@
   "framework": "axum",
   "framework_version": "0.8.9",
   "version_package": "axum",
-  "runtime": "Rust 1.99.1 (release build, thin LTO)",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "Hyper via axum::serve",
   "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
   "database_layer": "SQLx 0.9 (Axum has no ORM; its examples use SQLx)",

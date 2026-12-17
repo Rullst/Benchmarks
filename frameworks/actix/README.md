@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Version | actix-web 4.19.0 (exact versions in `Cargo.lock`) |
-| Build | `cargo build --release --locked` with Rust 1.99.1, `lto = "thin"`, `codegen-units = 1` |
+| Build | `cargo build --release --locked` with Rust 1.100.0, `lto = "thin"`, `codegen-units = 1` |
 | Server | `HttpServer` with its default worker count: one worker per CPU the process may use (2) |
 | Database | SQLx 0.9 `PgPool` with `DB_POOL_SIZE` connections (16), shared by the workers; Actix Web has no ORM |
 | Templates | Askama 0.16 (`templates/`), as in the Actix examples' templating section |
