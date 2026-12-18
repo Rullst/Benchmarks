@@ -1,4 +1,4 @@
-# Monthly version updates for the measured frameworks, so a new release of a
+# Weekly version updates for the measured frameworks, so a new release of a
 # framework, of its direct dependencies or of its pinned base image reaches the
 # benchmark through a reviewed pull request (one per framework and ecosystem).
 # A merged update is measured at the next measurement: the next Rullst release
@@ -23,7 +23,7 @@ updates:
       - /frameworks/loco
       - /frameworks/topcoat
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     ignore:
@@ -41,7 +41,7 @@ updates:
       - /frameworks/fastify
       - /frameworks/nestjs
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     ignore:
@@ -58,7 +58,7 @@ updates:
       - /frameworks/django
       - /frameworks/fastapi
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -67,7 +67,7 @@ updates:
   - package-ecosystem: gomod
     directory: /frameworks/gin
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -76,7 +76,7 @@ updates:
   - package-ecosystem: composer
     directory: /frameworks/laravel
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -85,7 +85,7 @@ updates:
   - package-ecosystem: mix
     directory: /frameworks/phoenix
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -94,7 +94,7 @@ updates:
   - package-ecosystem: bundler
     directory: /frameworks/rails
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -103,7 +103,7 @@ updates:
   - package-ecosystem: nuget
     directory: /frameworks/aspnet-core
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -112,7 +112,7 @@ updates:
   - package-ecosystem: maven
     directory: /frameworks/spring-boot
     schedule:
-      interval: monthly
+      interval: weekly
     allow:
       - dependency-type: direct
     groups:
@@ -142,7 +142,7 @@ updates:
       - /frameworks/spring-boot
       - /frameworks/topcoat
     schedule:
-      interval: monthly
+      interval: weekly
     groups:
       base-images:
         patterns: ["*"]

@@ -3,7 +3,7 @@
   "language": "Rust",
   "group": "rust",
   "framework": "actix-web",
-  "framework_version": "4.19.0",
+  "framework_version": "4.24.1",
   "version_package": "actix-web",
   "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "actix-web HttpServer",
@@ -34,7 +34,7 @@
     },
     "session": {
       "store": "cookie-encrypted",
-      "mechanism": "actix-session 0.11 CookieSessionStore (private cookie, key shared by the workers)",
+      "mechanism": "actix-session 0.12 CookieSessionStore (private cookie, key shared by the workers)",
       "source": "documented"
     },
     "write_csrf": null
