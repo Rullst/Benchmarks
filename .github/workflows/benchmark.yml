@@ -57,7 +57,11 @@ permissions:
 
 concurrency:
   # One measurement at a time; a new trigger waits instead of cancelling.
-  group: benchmark
+  # A pull request labelled with anything but `benchmark-trial` measures
+  # nothing, so it gets a group of its own: in the shared group a pending
+  # run from such a label (Dependabot adds several) would replace a pending
+  # scheduled run or trial.
+  group: ${{ (github.event_name == 'pull_request' && github.event.label.name != 'benchmark-trial') && format('benchmark-skip-{0}', github.run_id) || 'benchmark' }}
   cancel-in-progress: false
 
 jobs:

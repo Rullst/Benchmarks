@@ -139,6 +139,10 @@ Use the framework's own production recommendations for everything else:
 - a release or production build, with versions pinned and a lockfile
   committed (base images pinned to an exact version and its digest,
   `image:tag@sha256:…`);
+- the newest stable release of the language's official runtime image (not
+  an older long-term-support line), the same compiler or runtime version for
+  every implementation in one language (the Rullst folders included), kept
+  current by Dependabot's weekly base-image updates;
 - the framework's standard database layer (its ORM where it has one) and its
   standard template engine;
 - its documented production server and worker settings, sized for 2 vCPUs;
