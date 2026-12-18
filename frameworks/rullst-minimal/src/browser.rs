@@ -10,8 +10,7 @@
 //! out of this configuration).
 use crate::auth_middleware::{auth_middleware, start_session};
 use rullst::async_runtime::tokio::sync::Semaphore;
-use rullst::db::Orm;
-use rullst::orm::RowSnapshot;
+use rullst::db::{Orm, RowSnapshot};
 use rullst::security::CsrfToken;
 use rullst::server::{
     Extension, Form, HeaderMap, HeaderValue, IntoResponse, Json, Redirect, Response, StatusCode,

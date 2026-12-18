@@ -8,8 +8,7 @@
 mod auth_middleware;
 mod browser;
 
-use rullst::db::Orm;
-use rullst::orm::RowSnapshot;
+use rullst::db::{Orm, RowSnapshot};
 use rullst::server::{IntoResponse, Json, Path, Query, Response, StatusCode};
 use rullst::{FieldErrors, Markup, Router, Validate, ValidatedJson, ValidationError, html, routes};
 use serde::{Deserialize, Serialize};
@@ -21,7 +20,7 @@ pub struct World {
     #[serde(rename = "randomNumber")]
     pub randomnumber: i32,
     // `save()` writes only the columns that changed (the save mode the CLI
-    // generates; 13.0.0-alpha.6 requires one).
+    // generates; Rullst 13 requires one).
     #[sqlx(skip)]
     #[serde(skip)]
     pub snapshot: RowSnapshot,

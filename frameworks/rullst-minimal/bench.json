@@ -4,7 +4,7 @@
   "language": "Rust",
   "group": "rust",
   "framework": "rullst",
-  "framework_version": "13.0.0-alpha.6",
+  "framework_version": "13.1.0-rc.1",
   "version_package": "rullst",
   "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "Hyper via axum::serve (no rullst::Server)",

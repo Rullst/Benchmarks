@@ -1,4 +1,4 @@
-//! Login sessions, as `cargo rullst auth` (13.0.0-alpha.6) generates
+//! Login sessions, as `cargo rullst auth` (13.1.0-rc.1) generates
 //! `src/middlewares/auth_middleware.rs` for a PostgreSQL project: each sign-in
 //! is a row of `rullst_auth_sessions` (created by `db.sql`, the SQL of the
 //! generated `*_create_rullst_auth_sessions_table` migration), and the
