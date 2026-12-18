@@ -28,9 +28,9 @@
   "phase2": {
     "validation": "Loco's QueryValidate, JsonValidate and FormValidate extractors (validator 0.20: 400; Axum's Json data errors 422, Form parse errors 422); Path<i32> (400)",
     "csrf": {
-      "design": "token",
-      "mechanism": "axum_csrf 0.12 layer on /form and /login (token in an encrypted cookie, HMAC in the form field)",
-      "source": "library"
+      "design": "fetch-metadata",
+      "mechanism": "Loco forgery_protection middleware, header mode as loco new 1.4.0 generates it (Sec-Fetch-Site, then Origin against Host; 403), global",
+      "source": "built-in"
     },
     "session": {
       "store": "cookie-signed",
@@ -43,5 +43,5 @@
     "SESSION_SECRET": "benchmark-only-session-secret-not-for-production-use-0123456789abcdef"
   },
   "startup_timeout_s": 120,
-  "notes": "Structure, features and production.yaml as loco new generates them for a PostgreSQL app with server-side views, except the forgery_protection middleware that loco new turns on since 1.4.0: the forms keep axum_csrf (README)."
+  "notes": "Structure, features and production.yaml as loco new generates them for a PostgreSQL app with server-side views. The CSRF layer is Loco's own forgery_protection middleware, enabled as loco new 1.4.0 generates it (header mode: Sec-Fetch-Site/Origin, no token); it replaced axum_csrf (#65)."
 }

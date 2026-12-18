@@ -1,17 +1,15 @@
 //! Browser routes: `/form`, `/login` and `/me` (docs/v3-spec.md, sections 4-6).
 //!
-//! Loco had no CSRF protection of its own before 1.4.0 (its `forgery_protection`
-//! middleware, off by default, is not used here; README); it is built on Axum,
-//! so the forms use `axum_csrf` (the most-used maintained CSRF crate for Axum)
-//! as a layer on
-//! the `/form` and `/login` routes only: the token lives in an encrypted cookie
-//! and the form carries its HMAC (`authenticity_token`). The session is
+//! CSRF is Loco's own `forgery_protection` middleware, enabled in
+//! `config/production.yaml` as `loco new` 1.4.0 generates it for a
+//! server-rendered app (`enable: true`, the default `header` mode): it refuses
+//! a cross-site `POST`/`PUT`/`PATCH`/`DELETE` by `Sec-Fetch-Site`, else
+//! `Origin` against `Host`, with 403, before the handler runs. The forms carry
+//! no token (README). The session is
 //! Loco's `auth_session` feature with its default store, a signed cookie
 //! (`auth.session` in `config/production.yaml`), and `CurrentUser` loads the
 //! user's row on every request.
 
-use axum::http::StatusCode;
-use axum_csrf::{CsrfConfig, CsrfLayer, CsrfToken};
 use loco_rs::{controller::extractor::validate::FormValidate, hash, prelude::*};
 use serde::{Deserialize, Serialize};
 
@@ -19,11 +17,9 @@ use crate::models::_entities::users;
 
 /// The posted form, validated by `FormValidate` (a non-integer
 /// `randomNumber` is refused by the form parser, 422; a name outside 1..64
-/// characters or a number outside 1..10000 by `validator`, 400). The handler
-/// then verifies the CSRF token (403).
+/// characters or a number outside 1..10000 by `validator`, 400).
 #[derive(Deserialize, Validate)]
 struct FormInput {
-    authenticity_token: Option<String>,
     #[validate(length(min = 1, max = 64))]
     name: String,
     #[serde(rename = "randomNumber")]
@@ -33,7 +29,6 @@ struct FormInput {
 
 #[derive(Deserialize)]
 struct LoginInput {
-    authenticity_token: Option<String>,
     username: String,
     password: String,
 }
@@ -46,39 +41,19 @@ struct Me {
     display_name: String,
 }
 
-fn verified(token: &CsrfToken, submitted: Option<&str>) -> bool {
-    submitted.is_some_and(|value| token.verify(value).is_ok())
-}
-
-fn forbidden() -> Response {
-    StatusCode::FORBIDDEN.into_response()
-}
-
-/// `GET /form`: the page with the CSRF field; the response sets the CSRF cookie.
+/// `GET /form`: the page (no CSRF field: the middleware checks headers).
 #[debug_handler]
-async fn show_form(token: CsrfToken, ViewEngine(v): ViewEngine<TeraView>) -> Result<Response> {
-    let authenticity_token = token
-        .authenticity_token()
-        .map_err(|_| Error::InternalServerError)?;
-    let page = format::render().view(
-        &v,
-        "bench/form.html",
-        data!({ "authenticity_token": authenticity_token }),
-    )?;
-    Ok((token, page).into_response())
+async fn show_form(ViewEngine(v): ViewEngine<TeraView>) -> Result<Response> {
+    format::render().view(&v, "bench/form.html", data!({}))
 }
 
-/// `POST /form`: validation by `FormValidate`, the CSRF check, then the page
-/// (Tera escapes the name).
+/// `POST /form`: validation by `FormValidate`, then the page (Tera escapes
+/// the name). `forgery_protection` has already refused a cross-site post.
 #[debug_handler]
 async fn submit_form(
-    token: CsrfToken,
     ViewEngine(v): ViewEngine<TeraView>,
     FormValidate(input): FormValidate<FormInput>,
 ) -> Result<Response> {
-    if !verified(&token, input.authenticity_token.as_deref()) {
-        return Ok(forbidden());
-    }
     format::render().view(
         &v,
         "bench/form_result.html",
@@ -87,31 +62,20 @@ async fn submit_form(
 }
 
 #[debug_handler]
-async fn show_login(token: CsrfToken, ViewEngine(v): ViewEngine<TeraView>) -> Result<Response> {
-    let authenticity_token = token
-        .authenticity_token()
-        .map_err(|_| Error::InternalServerError)?;
-    let page = format::render().view(
-        &v,
-        "bench/login.html",
-        data!({ "authenticity_token": authenticity_token }),
-    )?;
-    Ok((token, page).into_response())
+async fn show_login(ViewEngine(v): ViewEngine<TeraView>) -> Result<Response> {
+    format::render().view(&v, "bench/login.html", data!({}))
 }
 
-/// `POST /login`: CSRF check, then `loco_rs::hash::verify_password` (Argon2id)
+/// `POST /login` (`forgery_protection` has refused a cross-site post):
+/// `loco_rs::hash::verify_password` (Argon2id)
 /// against `users.password_argon2id`; on success the session is renewed and
 /// holds the user id (a signed cookie), then a redirect to `/me`.
 #[debug_handler]
 async fn login(
     State(ctx): State<AppContext>,
-    token: CsrfToken,
     session: Session,
     Form(input): Form<LoginInput>,
 ) -> Result<Response> {
-    if !verified(&token, input.authenticity_token.as_deref()) {
-        return Ok(forbidden());
-    }
     let Some(user) = users::Model::find_by_username(&ctx, &input.username).await? else {
         return unauthorized("invalid credentials");
     };
@@ -137,16 +101,10 @@ async fn me(CurrentUser(user): CurrentUser<users::Model>) -> Result<Response> {
     })
 }
 
-/// `/form` and `/login`, with the CSRF layer (`CsrfConfig::default()`: a random
-/// cookie key and salt per process; the server is one process).
-pub fn csrf_routes() -> Routes {
+/// `/form`, `/login` and `/me`.
+pub fn routes() -> Routes {
     Routes::new()
         .add("/form", get(show_form).post(submit_form))
         .add("/login", get(show_login).post(login))
-        .layer(CsrfLayer::new(CsrfConfig::default()))
-}
-
-/// `/me`, which needs only the session.
-pub fn routes() -> Routes {
-    Routes::new().add("/me", get(me))
+        .add("/me", get(me))
 }

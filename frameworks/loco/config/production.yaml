@@ -16,10 +16,14 @@ server:
   binding: <%= get_env(name="BINDING", default="0.0.0.0") %>
   host: <%= get_env(name="HOST", default="http://localhost") %>
   # Loco's request logging (a TraceLayer span on every request), on by
-  # default; every other middleware keeps Loco's default (README).
+  # default; every other middleware keeps Loco's default (README), except
+  # forgery_protection, which `loco new` turns on for server-side views.
   middlewares:
     logger:
       enable: false
+    # Refuses cross-site form posts (Rails' protect_from_forgery).
+    forgery_protection:
+      enable: true
 database:
   uri: <%= get_env(name="DATABASE_URL") %>
   enable_logging: false

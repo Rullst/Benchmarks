@@ -463,7 +463,7 @@ hidden token).
    it sends the form's hidden fields and cookies, `Origin` and
    `Sec-Fetch-Site: same-origin`. It does not need to know each framework's
    token, field or cookie names, and header-based designs (Topcoat, Go,
-   NestJS, Laravel's first check) see the headers a browser sends; without
+   NestJS, Loco, Laravel's first check) see the headers a browser sends; without
    them those checks would pass by default without doing any work.
 3. **Obtaining the pair:** once per session, before measuring (§4). Every
    chosen mechanism accepts the same pair for the whole session: the
@@ -483,7 +483,9 @@ hidden token).
    has no per-route form (its `exclude` option is consulted only for a
    request it would refuse), so it runs for every request: for a `GET` it is
    a method check, and the cookieless `PUT /world/{id}` carries no browser
-   headers and passes. Rullst as generated keeps its global stack, so its
+   headers and passes. Loco's `forgery_protection` is part of its default
+   middleware stack and wraps the whole router, with the same result.
+   Rullst as generated keeps its global stack, so its
    PUT carries the CSRF pair (`write_csrf`, §3.3). The folder READMEs say so.
 
 ### 5.2 Is it fair to keep CSRF in the timing?
@@ -492,10 +494,10 @@ Yes, with the design shown next to the number:
 
 - every framework that protects forms by default (Rails, Laravel, Django,
   Phoenix's browser pipeline, Spring Security, ASP.NET Core Razor/antiforgery,
-  Topcoat, Rullst as generated) runs the check on every real form post, so a
+  Topcoat, Loco's server-rendered starter, Rullst as generated) runs the check on every real form post, so a
   form endpoint without it would measure a configuration nobody deploys;
 - the cost differs by design, and that is a real difference between the
-  frameworks, not noise: a header comparison (Topcoat, Go, NestJS), a
+  frameworks, not noise: a header comparison (Topcoat, Go, NestJS, Loco), a
   constant-time comparison with a cookie (Rullst, Django, Fastify, the
   library choices), decrypting the encrypted session cookie (Rails) or
   verifying the signed one (Phoenix), a Data Protection decryption of two
@@ -868,7 +870,7 @@ checked while implementing.
 | --- | --- | --- | --- | --- |
 | Axum 0.8.9 | `Path<i32>`: 400 | none built in; `validator`/`garde` or manual; `Json` syntax 400, data 422, `Form` 422 | token: `axum_csrf` 0.12 (most-used; cookie + hashed form token) | `tower-sessions` 0.15 + `tower-sessions-sqlx-store` 0.16 `PostgresStore` (postgresql); axum-login does not support SQLx 0.9 yet |
 | Actix Web 4.24 | `web::Path<i32>`: 404 (default `PathConfig`) | manual or `validator`; `Json`/`Query`/`Form` errors 400 | token: `actix-csrf` 0.8 (double-submit cookie; last release 2024-11) | `actix-session` 0.12 `CookieSessionStore` (cookie-signed or -encrypted; no PostgreSQL store) |
-| Loco 1.4.0 | axum `Path`: 400 | built in: `QueryValidate`/`JsonValidate`/`FormValidate` (`validator` 0.20): 400 for a failed rule; a body they cannot deserialize is Axum's `Json`/`Form` rejection: 422 | token: `axum_csrf` (Loco had none before 1.4.0; it is built on Axum. 1.4.0's `forgery_protection` middleware is not used: folder README) | built-in `auth_session` feature, default signed cookie (cookie-signed); its `database` store is the alternative. Enable the feature (the folder has only `auth`) |
+| Loco 1.4.0 | axum `Path`: 400 | built in: `QueryValidate`/`JsonValidate`/`FormValidate` (`validator` 0.20): 400 for a failed rule; a body they cannot deserialize is Axum's `Json`/`Form` rejection: 422 | fetch-metadata: built-in `forgery_protection` middleware (since 1.4.0, Rails' `protect_from_forgery`), on in the `production.yaml` `loco new` 1.4.0 generates for server-side views, default `header` mode (Sec-Fetch-Site, then Origin against Host; 403), global; `mode: token` (signed cookie, `authenticity_token`) is opt-in. Until #65 the folder used `axum_csrf` | built-in `auth_session` feature, default signed cookie (cookie-signed); its `database` store is the alternative. Enable the feature (the folder has only `auth`) |
 | Topcoat 0.12.1 | `path_param!(id: i32)`: the app chooses (`else not_found`) | `#[query_params(error = bad_request)]`: 400; `Json`/`Form`: 400; range checks manual | fetch-metadata: built-in `OriginPolicy` (Sec-Fetch-Site, then Origin vs Host), on by default, 403 | built-in `session` feature: tokens hashed in an app table read through Toasty (postgresql). Enable `session` and `cookie`; the cookie is `__Host-`/`Secure` (the harness replays it over HTTP) |
 | Rullst 13 (as generated) | `routes!` on axum `Path`: 400 | `Validate` + `ValidatedJson`/`ValidatedForm`: 422; query: `Validate` on `Query<T>` by hand **(?)** | token: built-in `csrf_middleware`, double-submit `rullst_csrf` cookie, masked `_token` field or `X-CSRF-Token` (already in the generated router) | `make:auth` session registry: `rullst_session` cookie sealed with `APP_KEY`, one primary-key lookup per request, at most one write per hour (postgresql) |
 | Rullst (minimal) | as above | as above | token: the same `csrf_middleware`, on the `/form` and `/login` routes only | as above (no production middleware otherwise) |
@@ -887,7 +889,7 @@ Sources (one or more per row; checked on 2026-11-19):
 
 - Axum: [path rejection](https://docs.rs/crate/axum/0.8.9/source/src/extract/path/mod.rs), [rejections](https://docs.rs/crate/axum/0.8.9/source/src/extract/rejection.rs), [axum_csrf](https://crates.io/crates/axum_csrf), [tower-sessions](https://docs.rs/tower-sessions/0.15.0/tower_sessions/), [tower-sessions-sqlx-store](https://crates.io/crates/tower-sessions-sqlx-store)
 - Actix Web: [path.rs](https://docs.rs/crate/actix-web/4.24.1/source/src/types/path.rs), [errors](https://docs.rs/crate/actix-web/4.24.1/source/src/error/mod.rs), [actix-csrf](https://docs.rs/actix-csrf/0.8.0/actix_csrf/), [actix-session storage](https://docs.rs/actix-session/0.12.0/actix_session/storage/index.html)
-- Loco: [validate extractors](https://docs.rs/crate/loco-rs/1.4.0/source/src/controller/extractor/validate.rs), [middleware](https://loco.rs/docs/reference/middleware/), [auth session](https://docs.rs/crate/loco-rs/1.4.0/source/src/auth/session.rs), [changelog](https://docs.rs/crate/loco-rs/1.4.0/source/CHANGELOG.md)
+- Loco: [validate extractors](https://docs.rs/crate/loco-rs/1.4.0/source/src/controller/extractor/validate.rs), [middleware](https://loco.rs/docs/reference/middleware/), [auth session](https://docs.rs/crate/loco-rs/1.4.0/source/src/auth/session.rs), [forgery_protection.rs](https://docs.rs/crate/loco-rs/1.4.0/source/src/controller/middleware/forgery_protection.rs), [generated production.yaml.t](https://docs.rs/crate/loco/1.4.0/source/base_template/config/production.yaml.t), [changelog](https://docs.rs/crate/loco-rs/1.4.0/source/CHANGELOG.md)
 - Topcoat: [path_param](https://docs.rs/crate/topcoat-router-macro/0.12.1/source/docs/path_param.md), [query_params](https://docs.rs/crate/topcoat-router-macro/0.12.1/source/docs/query_params.md), [OriginPolicy](https://docs.rs/topcoat/0.12.1/topcoat/router/struct.OriginPolicy.html), [origin.rs](https://docs.rs/crate/topcoat-router/0.12.1/source/src/origin.rs), [sessions](https://docs.rs/crate/topcoat/0.12.1/source/docs/session.md)
 - Rullst: [csrf.rs](https://github.com/Rullst/Rullst/blob/main/rullst-core/src/security/csrf.rs), [validation.rs](https://github.com/Rullst/Rullst/blob/main/rullst-core/src/validation.rs), [session registry](https://github.com/Rullst/Rullst/blob/main/rullst-auth/src/auth/session_registry.rs), [make:auth sessions](https://github.com/Rullst/Rullst/blob/main/cargo-rullst/src/generators/auth/sessions.rs)
 - Rails: [routing](https://guides.rubyonrails.org/routing.html), [rescue_responses](https://guides.rubyonrails.org/configuring.html), [RequestForgeryProtection 8.1](https://api.rubyonrails.org/v8.1/classes/ActionController/RequestForgeryProtection/ClassMethods.html) (edge: [header_only](https://edgeapi.rubyonrails.org/classes/ActionController/RequestForgeryProtection/ClassMethods.html)), [authentication generator](https://raw.githubusercontent.com/rails/rails/v8.1.1/railties/lib/rails/generators/rails/authentication/templates/app/controllers/concerns/authentication.rb.tt), [security guide](https://guides.rubyonrails.org/security.html)
@@ -915,7 +917,7 @@ Notes that change implementation work:
   (same algorithm) or use the `argon2id` driver with the argon2 column.
 - ASP.NET Core's antiforgery token is bound to the user: `/form` stays
   anonymous.
-- Topcoat, Gin and NestJS (fetch-metadata designs) allow requests without
+- Topcoat, Gin, NestJS and Loco (fetch-metadata designs) allow requests without
   `Sec-Fetch-Site` and `Origin`; the harness sends them (§2.4) so the check
   runs.
 - Found while implementing (the folders do this): JSON numbers must be
@@ -1043,7 +1045,7 @@ Conformance, beyond the statuses listed in §3, §4 and §6:
 | --- | --- |
 | axum | **done** (reference): `Path`, `Query`, `Json`, `Form` extractors with ranges checked by hand; `axum_csrf` 0.12; `tower-sessions` 0.15 + `tower-sessions-sqlx-store` 0.16 `PostgresStore` (table in `db.sql`, no `migrate()` at start); Argon2id login; `/me` loads the user with SQLx; Askama |
 | actix | `web::Path/Query/Json/Form`; manual ranges; `actix-csrf`; `actix-session` cookie store; SQLx; Askama |
-| loco | Loco controllers with `QueryValidate`/`JsonValidate`/`FormValidate` (400, or Axum's 422 for a body that does not deserialize); `axum_csrf` layer on the form routes; enable `auth_session` (default cookie store); SeaORM for `world`, `users`; Tera |
+| loco | Loco controllers with `QueryValidate`/`JsonValidate`/`FormValidate` (400, or Axum's 422 for a body that does not deserialize); `forgery_protection` on in `production.yaml` as `loco new` 1.4.0 generates it (header mode, global); enable `auth_session` (default cookie store); SeaORM for `world`, `users`; Tera |
 | topcoat | `path_param!`, `#[query_params]`, `content::Json`/`Form`; `OriginPolicy` (on by default); enable `session` + `cookie`, session table in `db.sql` read with Toasty; `view!` |
 | rullst | `routes!` with typed params; `Validate` + `ValidatedJson`/`ValidatedForm`; generated `csrf_middleware` (already on); `"write_csrf": {"cookie": "rullst_csrf", "header": "X-CSRF-Token"}` for the PUT (decision 7; the README states the finding: an unauthenticated JSON write needs the CSRF pair or a `MachineEndpointPolicy` endpoint); `make:auth` session registry (table in `db.sql`), Argon2 column; the generated `credential_rate_limit` on `POST /login` raised to 1,000 per minute for the 125 logins (§10.1; Login Jail is not part of the generated application); `html!` |
 | rullst-minimal | same handlers; `csrf_middleware` only on `/form` and `/login`; same session registry, without `credential_rate_limit`; no production `Server` stack; `write_csrf: null` |
