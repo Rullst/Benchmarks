@@ -2,8 +2,8 @@
 # server-side views (loco-rs features: the defaults without db-sqlite), minus
 # the crates this app does not use (auth/mail models, uuid, ts-rs, i18n).
 # Phase 2 (docs/v3-spec.md) adds the `auth_session` feature (Loco's
-# cookie session and `CurrentUser`) and axum_csrf for the browser forms (Loco
-# had no CSRF protection before 1.4.0; it is built on Axum). The empty migrator lives in
+# cookie session and `CurrentUser`); CSRF is Loco's own `forgery_protection`
+# middleware (config/production.yaml), no crate. The empty migrator lives in
 # src/migrator.rs instead of a separate `migration` crate: the `world` table
 # is created by the harness.
 [workspace]
@@ -27,7 +27,6 @@ rand = "0.10"
 sea-orm = { version = "2.0", features = ["sqlx-postgres", "runtime-tokio-rustls", "macros"] }
 sea-orm-migration = { version = "2.0", default-features = false, features = ["runtime-tokio-rustls"] }
 validator = { version = "0.20" }
-axum_csrf = { version = "0.12", features = ["layer"] }
 
 [[bin]]
 name = "loco_bench-cli"

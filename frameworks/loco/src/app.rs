@@ -43,7 +43,6 @@ impl Hooks for App {
     fn routes(_ctx: &AppContext) -> AppRoutes {
         AppRoutes::with_default_routes()
             .add_route(controllers::bench::routes())
-            .add_route(controllers::browser::csrf_routes())
             .add_route(controllers::browser::routes())
     }
 
