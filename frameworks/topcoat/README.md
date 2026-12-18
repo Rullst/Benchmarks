@@ -9,7 +9,7 @@ framework.
 | | |
 | --- | --- |
 | Version | topcoat 0.12.1, Toasty 0.11.0 (exact pins and `Cargo.lock`) |
-| Build | `cargo build --release --locked` with Rust 1.99.1 and the release profile every Rust implementation uses (`lto = "thin"`, `codegen-units = 1`) |
+| Build | `cargo build --release --locked` with Rust 1.100.0 and the release profile every Rust implementation uses (`lto = "thin"`, `codegen-units = 1`) |
 | Features | `topcoat` without default features plus `asset`, `router`, `serve`, `view`, `discover`, as `topcoat new` selects them, and `session` and `cookie` (both in Topcoat's default feature set) for the signed-in session of phase 2; `argon2` 0.6 for the login (Topcoat has no password hasher) |
 | Server | `topcoat::start(module_router!().with(db).build())`, which binds `HOST`/`PORT`; Tokio starts one worker per CPU the process may use (2) |
 | Routing | `#[route(GET "./text")]`, `#[route(GET "./json")]` (`Json<T>`), `#[route(GET "./db-single")]` and `#[page("./html")]` in the root module |

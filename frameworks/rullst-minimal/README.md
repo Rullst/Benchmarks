@@ -17,7 +17,7 @@ revision.
 | --- | --- |
 | Version | `rullst = "=13.0.0-alpha.6"` (exact pin and `Cargo.lock`); the `RULLST_VERSION` build argument measures another published release. Built from crates.io (13.0.0-alpha.6 was published on 2026-11-20 from tag `v13.0.0-alpha.6`, commit `58438b6`) |
 | Features | `orm`, `strict-postgres`, `auth-session-registry-postgres` |
-| Build | `cargo build --release --locked` with Rust 1.99.1 and the same release profile as every Rust implementation |
+| Build | `cargo build --release --locked` with Rust 1.100.0 and the same release profile as every Rust implementation |
 | Server | `axum::serve(listener, router().into_axum())` on a Tokio multi-threaded runtime (2 workers) |
 | Middleware | none on the earlier endpoints, like the Axum baseline; Rullst's `csrf_middleware` on `/form` and `/login` only, the generated `auth_middleware` on `/me` only |
 | Database | `#[derive(Orm)]` models with the `RowSnapshot` save mode the CLI generates, `World::find(1)`; pool of `DB_POOL_SIZE` (16) connections via `Orm::init_with_options` |

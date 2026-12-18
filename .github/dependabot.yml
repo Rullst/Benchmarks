@@ -5,8 +5,10 @@
 # or a manual run (CONTRIBUTING.md); merging alone measures nothing.
 #
 # Not here, on purpose:
-# - frameworks/rullst and frameworks/rullst-minimal: the scheduled run measures
-#   the newest `rullst` release from crates.io (bench/release_check.py);
+# - the crates of frameworks/rullst and frameworks/rullst-minimal: the
+#   scheduled run measures the newest `rullst` release from crates.io
+#   (bench/release_check.py). Their base images are updated below with the
+#   others, so every Rust implementation builds with the same compiler;
 # - site/: the results website, made with the published `rullst` release.
 version: 2
 updates:
@@ -135,6 +137,8 @@ updates:
       - /frameworks/nestjs
       - /frameworks/phoenix
       - /frameworks/rails
+      - /frameworks/rullst
+      - /frameworks/rullst-minimal
       - /frameworks/spring-boot
       - /frameworks/topcoat
     schedule:

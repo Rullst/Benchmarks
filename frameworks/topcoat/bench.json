@@ -5,7 +5,7 @@
   "framework": "topcoat",
   "framework_version": "0.12.1",
   "version_package": "topcoat",
-  "runtime": "Rust 1.99.1 (release build, thin LTO)",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "topcoat::start (Hyper)",
   "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
   "database_layer": "Toasty 0.11 (get_by_id, update(), all()), max_pool_size = DB_POOL_SIZE",

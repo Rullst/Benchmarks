@@ -7,7 +7,7 @@ reference point, not a contender.
 | | |
 | --- | --- |
 | Version | axum 0.8.9, Tokio 1.54, Hyper 1 (exact versions in `Cargo.lock`) |
-| Build | `cargo build --release --locked` with Rust 1.99.1, `lto = "thin"`, `codegen-units = 1` |
+| Build | `cargo build --release --locked` with Rust 1.100.0, `lto = "thin"`, `codegen-units = 1` |
 | Server | `axum::serve` on a Tokio multi-threaded runtime; Tokio starts one worker thread per CPU the process may use (2) |
 | Database | SQLx 0.9 `PgPool` with `DB_POOL_SIZE` connections (16); Axum has no ORM and its examples use SQLx |
 | Templates | Askama 0.16 (`templates/`), compiled at build time; HTML-escaped by default |

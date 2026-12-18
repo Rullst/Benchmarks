@@ -6,7 +6,7 @@
   "framework": "rullst",
   "framework_version": "13.0.0-alpha.6",
   "version_package": "rullst",
-  "runtime": "Rust 1.99.1 (release build, thin LTO)",
+  "runtime": "Rust 1.100.0 (release build, thin LTO)",
   "server": "Hyper via axum::serve (no rullst::Server)",
   "workers": "Tokio multi-threaded runtime, one worker per available CPU (2)",
   "database_layer": "rullst-orm (#[derive(Orm)] with RowSnapshot: find, save, all, query builder; SQLx PostgreSQL pool)",
