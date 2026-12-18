@@ -1,6 +1,6 @@
 //! Browser routes: `/form`, `/login` and `/me` (docs/v3-spec.md,
 //! sections 4-6), with the mechanisms `cargo rullst new` and
-//! `cargo rullst auth` (13.0.0-alpha.6) generate.
+//! `cargo rullst auth` (13.1.0-rc.1) generate.
 //!
 //! CSRF: `Server`'s security baseline (the double-submit `rullst_csrf`
 //! cookie; the page embeds the token masked per response in `_token`) checks
@@ -10,8 +10,7 @@
 //! `credential_rate_limit` and bounded Argon2id work.
 use crate::auth_middleware::{auth_middleware, start_session};
 use rullst::async_runtime::tokio::sync::Semaphore;
-use rullst::db::Orm;
-use rullst::orm::RowSnapshot;
+use rullst::db::{Orm, RowSnapshot};
 use rullst::security::CsrfToken;
 use rullst::server::{
     Extension, Form, HeaderMap, HeaderValue, IntoResponse, Json, Next, Redirect, Request, Response,

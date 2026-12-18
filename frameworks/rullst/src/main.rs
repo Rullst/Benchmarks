@@ -1,15 +1,15 @@
-//! Rullst as `cargo rullst new` (13.0.0-alpha.6) generates it:
+//! Rullst as `cargo rullst new` (13.1.0-rc.1) generates it:
 //! `Server::new(router()).run()`, whose security baseline (CSRF, secure
 //! headers, WAF, secure cookies) applies to every route, with the generated
-//! health probes. The endpoints use the ORM (`#[derive(Orm)]`), `html!`,
+//! health probes and the generated `Rullst.toml` (`[app] behavior = "13.1"`).
+//! The endpoints use the ORM (`#[derive(Orm)]`), `html!`,
 //! `ValidatedJson`/`ValidatedForm` and the session registry that
 //! `cargo rullst auth` sets up (`browser.rs`, `auth_middleware.rs`).
 
 mod auth_middleware;
 mod browser;
 
-use rullst::db::Orm;
-use rullst::orm::RowSnapshot;
+use rullst::db::{Orm, RowSnapshot};
 use rullst::server::{IntoResponse, Json, Path, Query, Response, StatusCode};
 use rullst::{
     FieldErrors, Markup, Router, Server, Validate, ValidatedJson, ValidationError, html, routes,
@@ -23,7 +23,7 @@ pub struct World {
     #[serde(rename = "randomNumber")]
     pub randomnumber: i32,
     // `save()` writes only the columns that changed (the save mode the CLI
-    // generates; 13.0.0-alpha.6 requires one).
+    // generates; Rullst 13 requires one).
     #[sqlx(skip)]
     #[serde(skip)]
     pub snapshot: RowSnapshot,
