@@ -37,6 +37,10 @@ COPY --from=resolve /src/Cargo.lock /
 FROM gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
 COPY --from=build /out/server /app/server
 COPY --from=build /out/versions.txt /bench/versions.txt
+# As in the Dockerfile `cargo rullst deploy` generates: Rullst.toml in the
+# working directory, where `Server` reads it (`[app] behavior = "13.1"`).
+WORKDIR /app
+COPY Rullst.toml /app/Rullst.toml
 # As in the Dockerfile `cargo rullst deploy` generates.
 ENV RULLST_ENV=production
 ENV HOST=0.0.0.0
