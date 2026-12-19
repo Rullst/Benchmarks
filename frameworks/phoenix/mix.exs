@@ -41,14 +41,14 @@ defmodule Bench.MixProject do
       {:phoenix, "1.8.19"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "3.15.0"},
-      {:postgrex, "0.23.0"},
+      {:postgrex, "0.23.1"},
       {:phoenix_html, "~> 4.1"},
-      {:phoenix_live_view, "1.2.15"},
+      {:phoenix_live_view, "1.2.18"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.3.1"},
-      {:bandit, "1.15.0"},
+      {:bandit, "1.16.0"},
       # Benchmark: added as `mix phx.gen.auth` adds it (the login checks
       # users.password_bcrypt with it).
       {:bcrypt_elixir, "4.0.0"}
