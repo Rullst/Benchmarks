@@ -59,6 +59,11 @@ class ChartTests(unittest.TestCase):
             self.assertIn("EPYC 7763", svg)
             # The no-ping line where it is apart from Axum, not in Hello world where it is level with it.
             self.assertEqual(svg.count("stroke-dasharray"), 2)
+            # Its label ends left of the line, with a halo in the surface colour over the lines behind it.
+            surface = chart.THEMES[mode]["surface"]
+            self.assertEqual(svg.count(f'text-anchor="end" fill="{chart.THEMES[mode]["muted"]}" '
+                                       f'stroke="{surface}" stroke-width="6" stroke-linejoin="round" '
+                                       'paint-order="stroke"'), 2)
             self.assertIn("Axum without the pool&apos;s connection test: 1.24×", svg.replace("'", "&apos;"))
             # Ratios only: no requests/s and nothing about other releases.
             self.assertNotRegex(svg, r"req/s|requests/s|13\.0\.")

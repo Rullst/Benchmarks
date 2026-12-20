@@ -257,9 +257,12 @@ def render_svg(chart: dict, mode: str) -> str:
                          f'stroke="{theme["ink"]}" stroke-width="1.5" stroke-dasharray="5 4"/>')
             label = f"Axum without the pool's connection test: {_times(panel['no_ping'])}"
             width = _text_width(label, 11)
-            anchor, lx = ("start", nx + 6) if nx + 6 + width <= WIDTH - 8 else ("end", nx - 6)
+            # Right-aligned to end just left of its line; to its right only when it would reach the labels.
+            anchor, lx = ("end", nx - 6) if nx - 6 - width >= PLOT_X0 else ("start", nx + 6)
+            # A halo in the surface colour hides the grid and Axum lines behind the glyphs.
             body.append(f'<text x="{_f(lx)}" y="{_f(top + 17)}" font-size="11" text-anchor="{anchor}" '
-                        f'fill="{theme["muted"]}">{escape(label)}</text>')
+                        f'fill="{theme["muted"]}" stroke="{theme["surface"]}" stroke-width="6" '
+                        f'stroke-linejoin="round" paint-order="stroke">{escape(label)}</text>')
         y += PANEL_GAP
     plot_bottom = y - PANEL_GAP + 4
     # Grid, then Axum's line, under the marks.
