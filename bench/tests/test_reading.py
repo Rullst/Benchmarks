@@ -88,14 +88,19 @@ class ConclusionTests(unittest.TestCase):
                          "Behind Axum (outside the tie margin): Hello world 0.64× and Application 0.82×.")
         # Where it is behind, the minimal row says whether the gap is the production stack it leaves out.
         why = point(points, "Rullst (minimal)")
-        self.assertIn("is level with Axum in Hello world 1.00×, so the gap there is roughly the cost of `Server`'s "
-                      "production stack", why)
+        self.assertIn("is level with Axum in Hello world 1.00×; the two applications are the same except for "
+                      "`Server` and the middleware it adds (the WAF, CSRF protection, secure cookies and secure "
+                      "headers, on in every generated application), so the gap there is what that stack, `Server` itself included, "
+                      "cost on these 2-vCPU servers (how it splits between its parts was not measured)", why)
+        self.assertNotIn("roughly", why)
         self.assertIn("; it is also behind Axum in Application 0.70×, so that stack does not account for all of "
                       "the gap there.", why)
         self.assertNotIn("Database", why)
         self.assertEqual(point(points, "Peak RAM"), "Peak RAM after the 125 logins of the application endpoints, "
                                                     "which no score includes: 472 MiB, against 928 MiB for Axum on "
-                                                    "the same runners.")
+                                                    "the same runners; among other things it reflects how many "
+                                                    "memory-hard password hashes run at once during the logins, which "
+                                                    "differs between implementations.")
         self.assertEqual(point(points, "Stability"),
                          "Stability (whether it keeps working under heavier load; not a score): pass.")
         self.assertEqual(len(points), 6)
@@ -116,7 +121,7 @@ class ConclusionTests(unittest.TestCase):
                                              "own server without `Server`, is also behind Axum in Hello world "
                                              "0.60×"))
         self.assertTrue(points[1].endswith("does not account for all of the gap there."))
-        self.assertNotIn("roughly the cost", points[1])
+        self.assertNotIn("gap there is what", points[1])
         self.assertIn("Stability (whether it keeps working under heavier load; not a score): fail.", points)
         pt = reading.rullst_conclusion(data, "pt_br")
         self.assertTrue(pt[0].startswith("Abaixo do Axum (fora da margem de empate): Hello world 0,50×, Banco de "
@@ -137,12 +142,15 @@ class ConclusionTests(unittest.TestCase):
     def test_a_minimal_row_above_axum_says_where_the_gap_comes_from(self):
         data = results(dict(LEVEL, hello=(0.8, False)), minimal={"hello": (1.2, False)})
         why = point(reading.rullst_conclusion(data), "Rullst (minimal)")
-        self.assertIn("is level with or above Axum in Hello world 1.20×, so the gap there comes from `Server`'s "
-                      "production stack", why)
+        self.assertIn("is level with or above Axum in Hello world 1.20×; the two applications are the same "
+                      "except for `Server` and the middleware it adds", why)
+        self.assertIn("so the gap there comes from that stack, `Server` itself included (how it splits between its "
+                      "parts was not measured)", why)
         self.assertNotIn("roughly", why)
         pt = point(reading.rullst_conclusion(data, "pt_br"), "O Rullst (mínimo)")
-        self.assertIn("fica empatado com o Axum ou acima dele em Hello world 1,20×, então a diferença ali vem da "
-                      "pilha de produção do `Server`", pt)
+        self.assertIn("fica empatado com o Axum ou acima dele em Hello world 1,20×; as duas aplicações diferem "
+                      "apenas no `Server`", pt)
+        self.assertIn("então a diferença ali vem dessa pilha, incluindo o próprio `Server`", pt)
 
     def test_without_the_minimal_row_the_gap_is_not_explained(self):
         data = results({"hello": (0.64, False), "database": (1.03, True)}, minimal=None)
@@ -160,10 +168,15 @@ class ConclusionTests(unittest.TestCase):
         self.assertFalse([p for p in points if "RAM" in p])
         points = reading.rullst_conclusion(results(LEVEL, axum_after=None))
         self.assertEqual(point(points, "Peak RAM"), "Peak RAM after the 125 logins of the application endpoints, "
-                                                    "which no score includes: 472 MiB.")
+                                                    "which no score includes: 472 MiB; among other things it reflects "
+                                                    "how many memory-hard password hashes run at once during the "
+                                                    "logins, which differs between implementations.")
         pt = reading.rullst_conclusion(results(LEVEL, axum_after=None), "pt_br")
         self.assertEqual(point(pt, "Pico de RAM"), "Pico de RAM depois dos 125 logins dos endpoints de aplicação, "
-                                                   "que nenhuma pontuação inclui: 472 MiB.")
+                                                   "que nenhuma pontuação inclui: 472 MiB; entre outras coisas, ele "
+                                                   "reflete quantos hashes de senha que consomem muita memória rodam "
+                                                   "ao mesmo tempo durante os logins, o que varia entre as "
+                                                   "implementações.")
         self.assertFalse([p for p in reading.rullst_conclusion(results(LEVEL, stability=None))
                           if p.startswith("Stability")])
 
@@ -214,6 +227,35 @@ class ConclusionTests(unittest.TestCase):
         self.assertIn("\n\nRullst as `cargo rullst new` generates it", markdown)
         empty = site_summary.site_summary(aggregate.combine([fake_job("loco", 1.0)], ["loco"]))
         self.assertEqual(empty["conclusion"], {"en": [], "pt_br": []})
+
+    def test_the_connection_pool_caveat_and_the_runners_of_the_minimal_row(self):
+        data = results(dict(LEVEL, hello=(0.62, False)), minimal={"hello": (1.03, True)})
+        for key, score in (("database", 1.24), ("application", 1.16)):
+            category = next(c for c in data["rankings"]["categories"] if c["key"] == key)
+            category["entries"].append(entry("axum-no-ping", key, score, False))
+        rows = {r["slug"]: r for r in data["implementations"]}
+        rows["rullst"]["runners"] = ["AMD EPYC 7763 64-Core Processor", "Intel(R) Xeon(R) 6975P-C"]
+        rows["rullst-minimal"]["runners"] = ["Intel(R) Xeon(R) 6975P-C", "AMD EPYC 7763 64-Core Processor"]
+        # A release before the ORM's change kept SQLx's test.
+        rows["rullst"]["framework_version"] = "13.0.0-alpha.6"
+        points = reading.rullst_conclusion(data)
+        pool = point(points, "Database and Application partly measure")
+        self.assertIn("(SQLx's default), as Rullst's ORM in this release also does; Axum with that test switched "
+                      "off, an unranked diagnostic, scored 1.24× in Database and 1.16× in Application.", pool)
+        self.assertIn("1.03× (measured on runners with the same CPU models: EPYC 7763, Xeon 6975P-C);",
+                      point(points, "Rullst (minimal)"))
+        rows["rullst"]["framework_version"] = "13.1.0-rc.1"
+        rows["rullst-minimal"]["runners"] = ["AMD EPYC 9V74 80-Core Processor"]
+        points = reading.rullst_conclusion(data)
+        self.assertIn("which Rullst's ORM skips unless a connection has been idle for at least 500 ms;",
+                      point(points, "Database and Application partly measure"))
+        self.assertIn("1.03× (measured on runners whose CPU models differ from those of Rullst as generated);",
+                      point(points, "Rullst (minimal)"))
+        pt = reading.rullst_conclusion(data, "pt_br")
+        self.assertIn("pontuou 1,24× em Banco de dados e 1,16× em Aplicação.",
+                      point(pt, "Banco de dados e Aplicação medem em parte"))
+        # Without the diagnostic there is no caveat to give numbers for.
+        self.assertFalse([p for p in reading.rullst_conclusion(results(LEVEL)) if "connection-pool" in p])
 
     def test_the_site_fixture_has_the_conclusion_this_code_writes(self):
         import json

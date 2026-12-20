@@ -41,6 +41,18 @@ class VersionComparisonTests(unittest.TestCase):
         self.assertIn("## Rullst version comparison (13.0.0-rc.2 → 13.0.0)", table)
         self.assertIn("| /json (req/s vs Axum) | 0.50 | 0.60 | +20.0% | 1.00 | 1.05 | +5.0% |", table)
         self.assertIn("| Idle RAM (vs Axum) | 1.20 | 1.20 | 0.0% | – | – | – |", table)
+        # Each release ran on its own runners: the table says so, with this run's CPU-model effect when it has one.
+        self.assertIn("same harness and resource limits but on different runners and CPU models", table)
+        data = {"implementations": [{"slug": "loco", "name": "Loco", "language": "Rust"}],
+                "rankings": {"categories": [{"kind": "throughput", "title": "Hello world", "entries": [
+                    {"slug": "loco", "framework": "Loco", "status": "ranked",
+                     "spread": {"scores": [0.35, 0.48],
+                                "cpu_models": ["Intel(R) Xeon(R) PLATINUM 8573C", "AMD EPYC 9V45 96-Core Processor"]}},
+                ]}]}}
+        table = report.version_comparison_table(versions, current_version="13.0.0", data=data)
+        self.assertIn("In this run alone, the CPU model moved Loco's Hello world score by 37% (0.35 on Xeon "
+                      "PLATINUM 8573C, 0.48 on EPYC 9V45); a Δ of that size or smaller may come from the runners "
+                      "rather than from Rullst.", table)
 
 
 class OpenLoopOhaTests(unittest.TestCase):

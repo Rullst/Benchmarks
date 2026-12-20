@@ -1,9 +1,11 @@
 # Rullst Benchmarks
 
 An HTTP benchmark suite that compares [Rullst](https://github.com/Rullst/Rullst)
-with other web frameworks under the same conditions. Every number is measured
-by a GitHub Actions workflow on GitHub-hosted runners, so anyone can rerun it,
-and every number on this page is generated from the measurement output.
+with other web frameworks using the same harness and the same resource limits.
+The runners and their CPU models differ from job to job, so each framework is
+compared with Axum measured on the same runner. Every number is measured by a
+GitHub Actions workflow on GitHub-hosted runners, so anyone can rerun it, and
+every number on this page is generated from the measurement output.
 
 - Results website: <https://rullst.win/Benchmarks/> (static pages that [site/](site/) renders from the files under `results/` with Rullst's `html!`)
 - Full results tables: [benchmarks_results.md](benchmarks_results.md)
@@ -18,19 +20,23 @@ and every number on this page is generated from the measurement output.
   twice. Higher is better in every score: for memory and start-up time the
   ratio is turned around, so a higher score means less RAM or a faster start.
 - **Ties and ±.** The machines are shared cloud machines, so results vary
-  from run to run. "±6%" next to a score is the margin within which two scores
-  cannot be told apart. Scores that close share a range of positions, such as
-  "3–7": those implementations are in positions 3 to 7 in no particular order.
+  from run to run. "±6%" next to a score is the tie margin: two scores closer
+  than that are reported as tied, because this run cannot show that the
+  difference is real (it does not show that they are equal either). Scores
+  that close share a range of positions, such as "3–7": those implementations
+  are in positions 3 to 7 in no particular order.
 - **The categories answer different questions.** Hello world: what a framework
   costs per request when the page is trivial. Database: how it reads, writes
-  and renders rows. Application: what it does with a real request (input,
-  validation, a write, a form with CSRF protection, a signed-in user). Memory:
+  and renders rows. Application: how it handles requests shaped like an
+  application's (input, validation, a write, a form with CSRF protection, a
+  signed-in user). Memory:
   how much RAM it needs under load. Startup: how fast it starts. Stability
   (pass or fail): whether it keeps working under heavier load.
-- **The database usually comes first.** In a real application the database
-  is usually the limit before the framework is, so a large gap in Hello world
-  shrinks or disappears once requests read and write data; Database and
-  Application are closer to what an application does.
+- **Hello world is not the whole picture.** Once a request reads and writes
+  data, the database's work is part of its cost, so a gap in Hello world can
+  shrink in Database and Application, which are closer to what an application
+  does. Whether the database or the framework limits a given application
+  first depends on that application; this benchmark does not measure it.
 - **The overall score is a summary.** It combines the five category scores,
   with Hello world, Database and Application counted twice and Memory and
   Startup once, for quick reading. The categories are the real result: other
@@ -43,12 +49,40 @@ In short, for Rullst as generated (Axum = 1.00×):
 
 - Level with Axum (within the tie margin, ≈): Database 1.02×, Memory (high-water mark) 1.00× and Startup 1.00×; in Memory (high-water mark) and Startup, its value and Axum's both count as the score's floor (64 MiB and 1 s).
 - Behind Axum (outside the tie margin): Hello world 0.62× and Application 0.83×.
-- Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`, is level with Axum in Hello world 1.03×, so the gap there is roughly the cost of `Server`'s production stack (the WAF, CSRF protection, secure cookies and secure headers, on in every generated application), `Server` itself included; it is also behind Axum in Application 0.94×, so that stack does not account for all of the gap there.
-- Peak RAM after the 125 logins of the application endpoints, which no score includes: 528 MiB, against 928 MiB for Axum on the same runners.
+- Database and Application partly measure connection-pool defaults: Axum, the reference, tests each pooled connection with a round trip before use (SQLx's default), which Rullst's ORM skips unless a connection has been idle for at least 500 ms; Axum with that test switched off, an unranked diagnostic, scored 1.24× in Database and 1.16× in Application.
+- Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`, is level with Axum in Hello world 1.03× (measured on runners with the same CPU models: Xeon 6973P-C, EPYC 7763, Xeon 6975P-C); the two applications are the same except for `Server` and the middleware it adds (the WAF, CSRF protection, secure cookies and secure headers, on in every generated application), so the gap there is what that stack, `Server` itself included, cost on these 2-vCPU servers (how it splits between its parts was not measured); it is also behind Axum in Application 0.94×, so that stack does not account for all of the gap there.
+- Peak RAM after the 125 logins of the application endpoints, which no score includes: 528 MiB, against 928 MiB for Axum on the same runners; among other things it reflects how many memory-hard password hashes run at once during the logins, which differs between implementations.
 - Stability (whether it keeps working under heavier load; not a score): pass.
 
 Rullst as `cargo rullst new` generates it (13.1.0-rc.1, with its production middleware) is in positions 3–4 of 16 in the overall score, at 0.85× Axum (Axum = 1.00); in the same group as Gin (0.86×); the closest scores outside its group are Topcoat (1.00×, higher) and Laravel for Rust (0.76×, lower). By category: Hello world position 3 of 16 (0.62×); Database position 4 of 16 (1.02×); Application positions 4–5 of 16 (0.83×); Memory (high-water mark) positions 1–7 of 16 (1.00×); Startup positions 1–11 of 16 (1.00×). Memory: its RAM high-water mark under the Tier 3 load was 14 MiB (Axum: 18 MiB on the same runners), both counted as the 64 MiB floor of the Memory score; after the 125 logins of the application endpoints its peak was 528 MiB (Axum: 928 MiB), which no score includes. This benchmark is maintained by Rullst's maintainer, who also wrote every implementation in it and designed the method ([Authorship](#authorship)).
 <!-- reading:end -->
+
+<!-- chart:start -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/charts/rullst-vs-axum-dark.svg">
+  <img src="results/charts/rullst-vs-axum-light.svg" width="760" alt="Dot chart of Rullst 13.1.0-rc.1's Hello world, Database and Application scores relative to Axum, for Rullst as generated and Rullst (minimal); the values are in the table below.">
+</picture>
+
+Score relative to Axum 0.8.9 measured on the same runner in alternating rounds (1.00 = Axum; higher means more requests/s, or fewer server and PostgreSQL CPU-seconds per request when either side was client-bound). Marks: one job (runner) each; bar: the category score, all jobs pooled. Rullst (minimal) is the same application without `Server` and its middleware, an unranked diagnostic; the dashed line is Axum with SQLx's test of each pooled connection switched off, also unranked. [Run 50472175216](https://github.com/Rullst/Benchmarks/actions/runs/50472175216), 2026-12-19 to 2026-12-20; the tie margins, the method and what these numbers do not cover are below.
+
+<details><summary>Chart data</summary>
+
+| Category | Row | Score | Jobs (CPU model) |
+| --- | --- | ---: | --- |
+| Hello world | Rullst as generated | 0.62× (±6.3%) | 0.62× (Xeon 6973P-C), 0.58× (EPYC 7763), 0.63× (Xeon 6975P-C) |
+| Hello world | Rullst (minimal) | 1.03× (±6.3% ≈) | 1.04× (Xeon 6973P-C), 1.03× (EPYC 7763), 1.03× (Xeon 6975P-C) |
+| Hello world | Axum without the connection test | 1.00× | – |
+| Database | Rullst as generated | 1.02× (±4.0% ≈) | 1.02× (Xeon 6973P-C), 1.00× (EPYC 7763), 1.06× (Xeon 6975P-C) |
+| Database | Rullst (minimal) | 1.08× (±4.0%) | 1.10× (Xeon 6973P-C), 1.07× (EPYC 7763), 1.10× (Xeon 6975P-C) |
+| Database | Axum without the connection test | 1.24× | – |
+| Application | Rullst as generated | 0.83× (±4.8%) | 0.82× (Xeon 6973P-C), 0.83× (EPYC 7763), 0.83× (Xeon 6975P-C) |
+| Application | Rullst (minimal) | 0.94× (±4.8%) | 0.94× (Xeon 6973P-C), 0.95× (EPYC 7763), 0.94× (Xeon 6975P-C) |
+| Application | Axum without the connection test | 1.16× | – |
+
+± is the row's tie margin against Axum; ≈ marks a score within it.
+
+</details>
+<!-- chart:end -->
 
 Deeper performance tests of Rullst alone (CPU and allocation profiles, the
 database statements each request runs, the generated middleware stack one
@@ -106,6 +140,14 @@ They are not part of this cross-framework benchmark.
   queries or pipeline them, and changes which side is the limit.
 - **HTTP/2, TLS and compression.** Everything is HTTP/1.1 with keep-alive,
   in plain text, without response compression.
+- **Long runs, larger data and several instances.** No tier runs longer than
+  2 minutes (no soak test for leaks or slow degradation), the `world` table
+  has 10,000 rows, and every implementation runs as one process on one
+  machine: no larger data sets, no several instances behind a load balancer.
+- **Other hardware, and any application in production.** The scores hold for
+  these 2-vCPU servers on GitHub-hosted runners; they are not measurements of
+  any production application, and other hardware or core counts can order
+  the frameworks differently.
 
 ## Results
 
@@ -932,6 +974,9 @@ instead). Labelled pull request trials use 3.
 
 The same files are in this repository under `results/`, with each job's full
 output (every round) under `results/raw/<version>/<framework>-job<N>.json`.
+`results/charts/rullst-vs-axum-light.svg` and `-dark.svg` are the chart under
+"What this means for Rullst", drawn from `latest.json` by `bench/chart.py`
+(Python standard library only; the same results give the same bytes).
 
 `latest.json` and the per-version files use the shape
 `rullst.benchmarks.latest.v1`, which the Rullst website read until
@@ -1139,7 +1184,8 @@ website's 1 MiB download limit:
                                                English and Brazilian Portuguese
   "conclusion": { "en": ["..."], "pt_br": ["..."] },   the short conclusion shown before the reading
                                                (bench/reading.py rullst_conclusion): each category against
-                                               Axum by its tie margin, what Rullst (minimal) shows where
+                                               Axum by its tie margin, the connection-pool caveat with
+                                               axum-no-ping's scores, what Rullst (minimal) shows where
                                                Rullst as generated is behind, the RAM after the logins and
                                                the stability result; [] without scores; absent from results
                                                published before it

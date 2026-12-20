@@ -269,7 +269,10 @@ fn version_delta(versions: &[VersionEntry], generators: &[String]) -> Option<Mar
         <table class="plain">
             <caption>"Ratios to Axum inside each release's run (1.00 = Axum). Throughput: higher is better "
                 "(positive Δ means faster relative to Axum). Latency and RAM: lower is better "
-                "(negative Δ means lower latency or RAM relative to Axum). "{gen_note}</caption>
+                "(negative Δ means lower latency or RAM relative to Axum). Each release was measured in its own "
+                "run, with the same harness and resource limits but on different runners and CPU models, so a Δ "
+                "also contains the difference between those runners: the CPU model alone moves a score by several "
+                "percent within one run (see each category's job scores). "{gen_note}</caption>
             <thead><tr>
                 <th scope="col">"Metric"</th>
                 <th scope="col" class="num">{format!("Rullst {}", prev.version)}</th>

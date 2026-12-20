@@ -790,6 +790,8 @@ Unranked count of SQL DML statements (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) ex
 
 Ratios to Axum measured inside each release's run (`1.00 = Axum`). Throughput: higher is better (positive Δ means faster relative to Axum). Latency and RAM: lower is better (negative Δ means lower latency or RAM relative to Axum).
 
+Each release was measured in its own run, with the same harness and resource limits but on different runners and CPU models, so a Δ also contains the difference between those runners. In this run alone, the CPU model moved Loco's Hello world score by 36% (0.35 on Xeon PLATINUM 8573C, 0.48 on EPYC 9V45); a Δ of that size or smaller may come from the runners rather than from Rullst.
+
 | Metric | Rullst 13.0.0 | Rullst 13.1.0-rc.1 | Rullst Δ | Minimal 13.0.0 | Minimal 13.1.0-rc.1 | Minimal Δ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | /text (req/s vs Axum) | 0.57 | 0.63 | +10.3% | 1.02 | 1.03 | +1.5% |

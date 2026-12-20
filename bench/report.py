@@ -291,7 +291,24 @@ def _format_version_delta(prev: float | None, curr: float | None) -> str:
     return f"{pct:+.1f}%"
 
 
-def version_comparison_table(versions_entries: list[dict] | None, current_version: str = "") -> str:
+VERSION_RUNNERS = ("Each release was measured in its own run, with the same harness and resource limits but on "
+                   "different runners and CPU models, so a Δ also contains the difference between those runners.")
+
+
+def _version_runners_caveat(data: dict | None) -> str:
+    """Why a Δ between two releases is not only Rullst's, with this run's largest CPU-model effect on a Rust or Go
+    implementation when the results have one."""
+    effect = cpu_effect(data or {}).get("native")
+    if not effect:
+        return VERSION_RUNNERS
+    percent, (name, title, low, low_cpu, high, high_cpu) = effect
+    return (f"{VERSION_RUNNERS} In this run alone, the CPU model moved {name}'s {title} score by {percent:.0f}% "
+            f"({_times(low)} on {short_cpu(low_cpu)}, {_times(high)} on {short_cpu(high_cpu)}); a Δ of that size "
+            "or smaller may come from the runners rather than from Rullst.")
+
+
+def version_comparison_table(versions_entries: list[dict] | None, current_version: str = "",
+                             data: dict | None = None) -> str:
     """Compare the current (or latest) measured Rullst version with the immediately preceding release."""
     if not versions_entries or len(versions_entries) < 2:
         return ""
@@ -332,6 +349,7 @@ def version_comparison_table(versions_entries: list[dict] | None, current_versio
         "Ratios to Axum measured inside each release's run (`1.00 = Axum`). Throughput: higher is better "
         "(positive Δ means faster relative to Axum). Latency and RAM: lower is better "
         "(negative Δ means lower latency or RAM relative to Axum).", "",
+        _version_runners_caveat(data), "",
         _table(header, lines), "",
     ])
 
@@ -1187,7 +1205,7 @@ def render_results(data: dict, review: bool = False, versions: list[dict] | None
     if st:
         parts.append(st)
 
-    vc = version_comparison_table(versions, data.get("rullst_version", ""))
+    vc = version_comparison_table(versions, data.get("rullst_version", ""), data)
     if vc:
         parts.append(vc)
 

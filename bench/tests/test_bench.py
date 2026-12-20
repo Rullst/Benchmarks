@@ -611,6 +611,7 @@ class AggregateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "README.md").write_text("x\n<!-- reading:start -->\n<!-- reading:end -->\n"
+                                            "<!-- chart:start -->\n<!-- chart:end -->\n"
                                             "<!-- results:start -->\n<!-- results:end -->\n")
             old_root, old_results = aggregate.ROOT, aggregate.RESULTS
             aggregate.ROOT, aggregate.RESULTS = root, root / "results"
@@ -627,6 +628,10 @@ class AggregateTests(unittest.TestCase):
             self.assertTrue((root / "results" / "raw" / "13.0.0-alpha.5" / "rullst-job1.json").is_file())
             readme = (root / "README.md").read_text()
             self.assertIn("This benchmark is maintained by Rullst's maintainer", readme.split("<!-- reading:end")[0])
+            # The chart of the newest results, in both colour schemes, and its block in the README.
+            for mode in ("light", "dark"):
+                self.assertTrue((root / "results" / "charts" / f"rullst-vs-axum-{mode}.svg").is_file())
+            self.assertIn('srcset="results/charts/rullst-vs-axum-dark.svg"', readme)
             latest = aggregate.json.loads((root / "results" / "latest.json").read_text())
             self.assertIn("Rullst as `cargo rullst new` generates it", latest["reading_rullst"])
             self.assertIn("put_world", latest["labels"])
