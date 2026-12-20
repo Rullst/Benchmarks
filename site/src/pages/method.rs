@@ -143,7 +143,8 @@ pub fn page(ctx: &Ctx) -> Page {
                     <h3><a href={readme("what-this-benchmark-does-not-measure")}>"What it does not measure"</a></h3>
                     <p>"Logins and password hashing, large request bodies, one common session store, real "
                        "deployments with TLS and network latency, scaling beyond 2 vCPUs, latency at a fixed request "
-                       "rate, JIT steady state, a database on another host, HTTP/2 and compression."</p>
+                       "rate, JIT steady state, a database on another host, HTTP/2 and compression, long runs, larger "
+                       "data sets, several instances, other hardware, and any application in production."</p>
                 </article>
             </div>
         </section>

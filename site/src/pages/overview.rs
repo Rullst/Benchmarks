@@ -152,22 +152,25 @@ fn how_to_read() -> Markup {
                 <article class="howto-card">
                     <h3>"Ties and ±"</h3>
                     <p>"The runners are shared cloud machines with different CPU models, so results vary from run to "
-                       "run. \"±6%\" next to a score is the margin within which it cannot be told apart from the score "
-                       "above it. Scores that close share a range of positions, such as \"3–7\": positions 3 to 7 in no "
-                       "particular order."</p>
+                       "run. \"±6%\" next to a score is the tie margin: two scores closer than that are reported as "
+                       "tied, because this run cannot show that the difference is real (it does not show that they "
+                       "are equal either). Scores that close share a range of positions, such as \"3–7\": positions "
+                       "3 to 7 in no particular order."</p>
                 </article>
                 <article class="howto-card">
                     <h3>"The categories answer different questions"</h3>
                     <p><em>"Hello world"</em>": what a framework costs per request when the page is trivial. "
-                       <em>"Database"</em>": how it reads, writes and renders rows. "<em>"Application"</em>": what it "
-                       "does with a real request (input, validation, a write, a form with CSRF protection, a signed-in "
-                       "user). "<em>"Memory"</em>": how much RAM it needs under load. "<em>"Startup"</em>": how fast it "
+                       <em>"Database"</em>": how it reads, writes and renders rows. "<em>"Application"</em>": how it "
+                       "handles requests shaped like an application's (input, validation, a write, a form with CSRF "
+                       "protection, a signed-in user). "<em>"Memory"</em>": how much RAM it needs under load. "<em>"Startup"</em>": how fast it "
                        "starts. "<em>"Stability"</em>" (pass or fail): whether it keeps working under heavier load."</p>
                 </article>
                 <article class="howto-card">
-                    <h3>"The database usually comes first"</h3>
-                    <p>"In a real application the database is usually the limit before the framework is, so a large "
-                       "gap in Hello world shrinks or disappears once requests read and write data. When a run was "
+                    <h3>"Hello world is not the whole picture"</h3>
+                    <p>"Once a request reads and writes data, the database's work is part of its cost, so a gap in "
+                       "Hello world can shrink in Database and Application. Whether the database or the framework "
+                       "limits a given application first depends on that application; this benchmark does not "
+                       "measure it. When a run was "
                        "limited by the database or the load generator rather than the server (\"*\"), the score "
                        "compares CPU cost per request instead of requests per second."</p>
                 </article>
@@ -183,8 +186,10 @@ fn how_to_read() -> Markup {
                        <code>"cargo rullst deploy"</code>" create, with the production middleware they turn on (WAF, "
                        "CSRF protection, secure cookies, security headers); it is the ranked Rullst. "
                        <em>"Rullst (minimal)"</em>" serves Rullst's router, ORM and "<code>"html!"</code>" through "
-                       "Axum's own server, without that middleware: an unranked diagnostic. The gap between the two "
-                       "shows what the default stack costs."</p>
+                       "Axum's own server, without that middleware: an unranked diagnostic. The two are the same "
+                       "application except for "<code>"Server"</code>" and that middleware, so the gap between them "
+                       "is what that stack cost on these servers; how it splits between its parts is not "
+                       "measured."</p>
                 </article>
             </div>
         </section>
@@ -354,7 +359,10 @@ fn conclusion(points: &[String], lead: &str) -> Option<Markup> {
 const QUESTIONS: [(CategoryKey, &str); 5] = [
     (CategoryKey::Hello, "What a framework costs per request when the page is trivial."),
     (CategoryKey::Database, "How it reads, writes and renders rows."),
-    (CategoryKey::Application, "What it does with a real request: input, validation, a write, CSRF, a session."),
+    (
+        CategoryKey::Application,
+        "How it handles requests shaped like an application's: input, validation, a write, CSRF, a session.",
+    ),
     (CategoryKey::Memory, "How much RAM it needs under load."),
     (CategoryKey::Startup, "How fast it starts."),
 ];

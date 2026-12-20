@@ -9,13 +9,18 @@ maintains the benchmark. Both languages say the same things.
 The conclusion (`rullst_conclusion`, `conclusion` in site.json, the list at
 the top of the README block) comes before it: each category against Axum by
 the tie margin the tables mark with "≈", what Rullst (minimal) shows where
-Rullst as generated is behind, the RAM after the logins and the stability
-check, under the same rules whichever way the numbers point.
+Rullst as generated is behind (with whether the two ran on the same CPU
+models), the connection-pool caveat of the Database and Application scores
+with the no-ping diagnostic's scores, the RAM after the logins and the
+stability check, under the same rules whichever way the numbers point. The
+minimal row's sentence says what the gap is without claiming how it splits
+between the stack's parts, which no run measures.
 """
 
 from __future__ import annotations
 
-from report import PUT_SIGN, _label, _stat, _times, put_flags
+from release_check import semver_key
+from report import PUT_SIGN, _label, _stat, _times, put_flags, short_cpu
 
 SUBJECT = "rullst"
 DISCLOSURE = ("This benchmark is maintained by Rullst's maintainer, who also wrote every implementation in it and "
@@ -41,7 +46,7 @@ WORDS = {
         "put": "Its Application figure, and through it the overall score, is affected by this run's "
                "PUT /world/{{id}} problem ({sign}): most of its measured PUT requests did not write, so its PUT "
                "ratio and its Application score are higher than they would be with a write.",
-        "disclosure": DISCLOSURE,
+        "disclosure": DISCLOSURE, "in": "in",
         "titles": {}, "statuses": {},
     },
     "pt_br": {
@@ -65,6 +70,7 @@ WORDS = {
                "razão do PUT e a pontuação de Aplicação dele são mais altas do que seriam com uma gravação.",
         "disclosure": "Este benchmark é mantido pelo mantenedor do Rullst, que também escreveu todas as "
                       "implementações dele e projetou o método.",
+        "in": "em",
         "titles": {"hello": "Hello world", "database": "Banco de dados", "application": "Aplicação",
                    "memory": "Memória (pico)", "startup": "Inicialização"},
         "statuses": {"errors": "erros", "incomplete": "incompleto", "not comparable": "não comparável",
@@ -78,6 +84,10 @@ NO_SCORES = {"en": "Rullst as generated has no scores in these results.",
 
 # The diagnostic row: Rullst's router, ORM and html! without `Server` (frameworks/rullst-minimal).
 MINIMAL = "rullst-minimal"
+# The diagnostic row: the Axum baseline with SQLx's test of each pooled connection before use switched off.
+NO_PING = "axum-no-ping"
+# The first Rullst release whose ORM tests a pooled connection before use only after 500 ms idle.
+POOL_TEST_CHANGED = "13.0.0-rc.1"
 # The units of a score floor that both values can be under (Memory, Startup).
 FLOOR_UNITS = {"memory": " MiB", "startup": " s"}
 # The wording of the conclusion. Each category goes in the list of its comparison with Axum: within the tie
@@ -94,16 +104,29 @@ CONCLUSION = {
         "minimal": "Rullst (minimal), the same router, ORM and `html!` served by Axum's own server without `Server`,",
         "stack": "`Server`'s production stack (the WAF, CSRF protection, secure cookies and secure headers, on in "
                  "every generated application)",
-        "minimal_level": "{minimal} is level with Axum in {items}, so the gap there is roughly the cost of {stack}, "
-                         "`Server` itself included",
-        "minimal_above": "{minimal} is level with or above Axum in {items}, so the gap there comes from {stack}, "
-                         "`Server` itself included",
+        "layers": "the WAF, CSRF protection, secure cookies and secure headers, on in every generated application",
+        "minimal_level": "{minimal} is level with Axum in {items}{runners}; the two applications are the same "
+                         "except for `Server` and the middleware it adds ({layers}), so the gap there is what "
+                         "that stack, `Server` itself included, cost on these 2-vCPU servers (how it splits "
+                         "between its parts was not measured)",
+        "minimal_above": "{minimal} is level with or above Axum in {items}{runners}; the two applications are "
+                         "the same except for `Server` and the middleware it adds ({layers}), so the gap there "
+                         "comes from that stack, `Server` itself included (how it splits between its parts was "
+                         "not measured)",
+        "same_runners": " (measured on runners with the same CPU models: {models})",
+        "other_runners": " (measured on runners whose CPU models differ from those of Rullst as generated)",
+        "pool": "Database and Application partly measure connection-pool defaults: Axum, the reference, tests each "
+                "pooled connection with a round trip before use (SQLx's default){rullst}; Axum with that test "
+                "switched off, an unranked diagnostic, scored {scores}.",
+        "pool_rullst": ", which Rullst's ORM skips unless a connection has been idle for at least 500 ms",
+        "pool_rullst_old": ", as Rullst's ORM in this release also does",
         "minimal_behind": "{minimal} is also behind Axum in {items}, so {stack} does not account for all of the gap "
                           "there",
         "minimal_behind_again": "it is also behind Axum in {items}, so that stack does not account for all of the "
                                 "gap there",
         "logins": "Peak RAM after the {logins} logins of the application endpoints, which no score includes: {after}"
-                  "{axum}.",
+                  "{axum}; among other things it reflects how many memory-hard password hashes run at once during "
+                  "the logins, which differs between implementations.",
         "logins_axum": ", against {axum} for Axum on the same runners",
         "stability": "Stability (whether it keeps working under heavier load; not a score): {result}.",
         "results": {},
@@ -123,16 +146,30 @@ CONCLUSION = {
                    "servidor do Axum, sem o `Server`,",
         "stack": "pilha de produção do `Server` (o WAF, a proteção contra CSRF, os cookies seguros e os cabeçalhos "
                  "seguros, ligados em toda aplicação gerada)",
-        "minimal_level": "{minimal} fica empatado com o Axum em {items}, então a diferença ali é aproximadamente o "
-                         "custo da {stack}, incluindo o próprio `Server`",
-        "minimal_above": "{minimal} fica empatado com o Axum ou acima dele em {items}, então a diferença ali vem da "
-                         "{stack}, incluindo o próprio `Server`",
+        "layers": "o WAF, a proteção contra CSRF, os cookies seguros e os cabeçalhos seguros, ligados em toda "
+                  "aplicação gerada",
+        "minimal_level": "{minimal} fica empatado com o Axum em {items}{runners}; as duas aplicações diferem apenas "
+                         "no `Server` e no middleware que ele adiciona ({layers}), então a diferença ali é o que essa "
+                         "pilha, incluindo o próprio `Server`, custou nestes servidores de 2 vCPUs (como ela se "
+                         "divide entre as partes não foi medido)",
+        "minimal_above": "{minimal} fica empatado com o Axum ou acima dele em {items}{runners}; as duas aplicações "
+                         "diferem apenas no `Server` e no middleware que ele adiciona ({layers}), então a diferença "
+                         "ali vem dessa pilha, incluindo o próprio `Server` (como ela se divide entre as partes não "
+                         "foi medido)",
+        "same_runners": " (medido em máquinas com os mesmos modelos de CPU: {models})",
+        "other_runners": " (medido em máquinas com modelos de CPU diferentes dos do Rullst como gerado)",
+        "pool": "Banco de dados e Aplicação medem em parte os padrões do pool de conexões: o Axum, a referência, "
+                "testa cada conexão do pool com uma ida e volta antes de usá-la (o padrão do SQLx){rullst}; o Axum "
+                "com esse teste desligado, um diagnóstico sem posição, pontuou {scores}.",
+        "pool_rullst": ", o que o ORM do Rullst faz só com uma conexão ociosa há pelo menos 500 ms",
+        "pool_rullst_old": ", como o ORM do Rullst nesta versão também faz",
         "minimal_behind": "{minimal} também fica abaixo do Axum em {items}, então a {stack} não explica toda a "
                           "diferença ali",
         "minimal_behind_again": "ele também fica abaixo do Axum em {items}, então essa pilha não explica toda a "
                                 "diferença ali",
         "logins": "Pico de RAM depois dos {logins} logins dos endpoints de aplicação, que nenhuma pontuação inclui: "
-                  "{after}{axum}.",
+                  "{after}{axum}; entre outras coisas, ele reflete quantos hashes de senha que consomem muita memória "
+                  "rodam ao mesmo tempo durante os logins, o que varia entre as implementações.",
         "logins_axum": ", contra {axum} do Axum nas mesmas máquinas",
         "stability": "Estabilidade (se continua funcionando sob carga mais pesada; não é uma pontuação): {result}.",
         "results": {"pass": "passou", "warn": "alerta", "fail": "falhou"},
@@ -298,6 +335,34 @@ def _floor(key: str, entry: dict, lang: str) -> str | None:
     return _decimal(f"{floor:g}", lang) + FLOOR_UNITS[key] if value <= floor and reference <= floor else None
 
 
+def _runners_clause(rows: dict, lang: str) -> str:
+    """Whether Rullst as generated and Rullst (minimal) ran on runners with the same CPU models ("" when a row
+    does not say)."""
+    own, minimal = (rows.get(SUBJECT) or {}).get("runners"), (rows.get(MINIMAL) or {}).get("runners")
+    if not own or not minimal:
+        return ""
+    if sorted(own) == sorted(minimal):
+        return CONCLUSION[lang]["same_runners"].format(models=", ".join(short_cpu(m) for m in own))
+    return CONCLUSION[lang]["other_runners"]
+
+
+def _pool_point(data: dict, rows: dict, categories: dict, lang: str) -> str | None:
+    """The connection-pool caveat of the Database and Application scores, with the no-ping diagnostic's scores
+    (None without them)."""
+    words = CONCLUSION[lang]
+    scores = []
+    for key in ("database", "application"):
+        cell = next((e for e in (categories.get(key) or {}).get("entries", []) if e["slug"] == NO_PING), None)
+        if cell and cell.get("score") is not None:
+            scores.append(f"{_x(cell['score'], lang)}× {WORDS[lang]['in']} "
+                          f"{WORDS[lang]['titles'].get(key, categories[key]['title'])}")
+    if not scores:
+        return None
+    version = (rows.get(SUBJECT) or {}).get("framework_version") or data.get("rullst_version") or ""
+    rullst = words["pool_rullst"] if semver_key(version) >= semver_key(POOL_TEST_CHANGED) else words["pool_rullst_old"]
+    return words["pool"].format(rullst=rullst, scores=_join(scores, lang))
+
+
 def rullst_conclusion(data: dict, lang: str = "en") -> list[str]:
     """The points of the conclusion shown before the reading, or [] when Rullst as generated has no scores.
 
@@ -335,14 +400,18 @@ def rullst_conclusion(data: dict, lang: str = "en") -> list[str]:
         floor = words["floor"].format(titles=_join([title(k) for k, _ in floors], lang),
                                       floors=_join([f for _, f in floors], lang)) if floors else ""
         points.append(words[group].format(items=items, floor=floor))
+    pool = _pool_point(data, rows, categories, lang)
+    if pool:
+        points.append(pool)
     minimal = _cells(categories, MINIMAL)
+    runners = _runners_clause(rows, lang)
     level = [key for key in groups["behind"] if _comparison(minimal[key]) in ("level", "above")]
     behind = [key for key in groups["behind"] if _comparison(minimal[key]) == "behind"]
     clauses = []
     if level:
         # Above Axum without the stack, the stack costs more than the gap: the gap comes from it.
         template = words["minimal_above" if any(_comparison(minimal[k]) == "above" for k in level) else "minimal_level"]
-        clauses.append(template.format(minimal=words["minimal"], stack=words["stack"],
+        clauses.append(template.format(minimal=words["minimal"], layers=words["layers"], runners=runners,
                                        items=_join([scored(k, minimal[k]) for k in level], lang)))
     if behind:
         template = words["minimal_behind_again" if clauses else "minimal_behind"]
