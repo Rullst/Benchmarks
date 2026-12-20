@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import (ENDPOINTS, GROUPS, ROOT, declared_endpoints, framework_slugs, load_config,  # noqa: E402
                     load_manifest, write_json)
+from chart import END as CHART_END, START as CHART_START, chart_markdown, write_charts  # noqa: E402
 import rankings  # noqa: E402
 from measure import (CAPACITY_RUNS, MIN_ROWS_UPDATED, WRITE_CHECKS, ratios as round_ratios,  # noqa: E402
                      summarize, write_check)
@@ -732,7 +733,9 @@ def write_outputs(combined: dict, jobs: list[dict]) -> None:
     (ROOT / "benchmarks_results.md").write_text(render_results(combined, versions=entries))
     readme = ROOT / "README.md"
     text = replace_between_markers(readme.read_text(), render_readme_table(combined))
-    readme.write_text(replace_between_markers(text, reading_markdown(combined), READING_START, READING_END))
+    text = replace_between_markers(text, reading_markdown(combined), READING_START, READING_END)
+    write_charts(document, ROOT)
+    readme.write_text(replace_between_markers(text, chart_markdown(document), CHART_START, CHART_END))
 
 
 def record_attempt(version: str, reason: str) -> None:
